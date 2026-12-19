@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="../../tests/KinAudits.Tests/KinAudits.Tests.csproj" />
+  <Project Path="KinAudits.Api/KinAudits.Api.csproj" />
+  <Project Path="KinAudits.Application/KinAudits.Application.csproj" />
+  <Project Path="KinAudits.Domain/KinAudits.Domain.csproj" />
+  <Project Path="KinAudits.Infrastructure/KinAudits.Infrastructure.csproj" />
+</Solution>

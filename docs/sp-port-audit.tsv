@@ -1,0 +1,428 @@
+batch	name	category	verdict	evidence	notes
+planning	BE_CampaignsDistricts_SelectbyCampaignIdRegionId	LOOKUP	DEFERRED	No C# equivalent; only caller WebService.BindDistrictbyCampaign used by ClientSite/ExecutionDetails.aspx district cascade	Pending module: client portal ExecutionDetails is "to do" (architecture.md); not a planning-screen gap. EN->AR name fallback not reproduced anywhere
+mobile_portal_exec	BE_Chain_SelectbyExecution	LOOKUP	DEFERRED	04 RPT-053 (ExecutionDetails filter); sp-conversion-wave-1.md §2 defers BE_ExecutionReportInstances_Search	No C#. Only feeds ExecutionDetails report-instance search (run outputs). ClientPortalService claims §2.3 but ExecutionDetails is not implemented: confirm deferral is intended.
+mobile_portal_exec	BE_ExecutionReportInstances_Search	LOGIC	DEFERRED	sp-conversion-wave-1.md §2	Execution run / ExecutionDetails (RPT-058/059) not ported.
+mobile_portal_exec	BE_ExecutionReportInstances_getHeaderData	LOOKUP	DEFERRED	sp-conversion-wave-1.md §2; ExecutionService.cs:11-12	Execution run / ExecutionDetails (RPT-060) not ported.
+masterB	BE_Industry_SelectByCampaignId	LOOKUP	DEFERRED	04 RPT-056; ClientPortalService.cs (no ExecutionDetails lookups)	ExecutionDetails industry filter (campaignsProducts->products->brands->segments->industries) not implemented; client portal ExecutionDetails screen not ported yet
+mobile_portal_exec	BE_OutletType_SelectbyExecution	LOOKUP	DEFERRED	04 RPT-054; wave-1 §2	No C#. ExecutionDetails filter only; see BE_Chain_SelectbyExecution note.
+mobile_portal_exec	BE_Outlet_SelectbyExecution	LOOKUP	DEFERRED	05 §(statuses note, line 330); 04 §2.3 ExecutionDetails; wave-1 §2	No C#. Not cited by any RPT rule; ExecutionDetails screen not ported. Possibly unused.
+masterB	BE_PackUse_SelectByCampaignId	LOOKUP	DEFERRED	04 RPT-056 (serve-type lookup by campaign)	ExecutionDetails serve (pack use) lookup by campaign not implemented; ExecutionDetails not ported yet
+mobile_portal_exec	BE_Reports_SelectbyCampaignId	LOOKUP	DEFERRED	04 RPT-071 (customized reports); brief: customized reports not ported	No C#.
+mobile_portal_exec	BE_Reports_SelectbyExecutionId	LOOKUP	DEFERRED	04 RPT-057 (ExecutionDetails); wave-1 §2	No C#. ExecutionDetails report list; see BE_Chain_SelectbyExecution note.
+masterB	BE_Segment_SelectByCampaignId	LOOKUP	DEFERRED	04 RPT-056	ExecutionDetails segment lookup by campaign not implemented; ExecutionDetails not ported yet
+masterB	BE_OutletTypeSegment_Delete	CRUD	MISSING	02 MD-168, D-12; no code writes outletTypesSegments	no API/screen to remove an outlet-type default segment; D-12 asked for a separate Outlet-Type<->Segment admin screen
+masterB	BE_OutletTypeSegment_Insert	LOGIC	MISSING	02 MD-168, D-12; no code writes outletTypesSegments	no API/screen to add outlet-type default segments, so MD-167 inheritance can only use existing data
+masterB	BE_OutletTypeSegments_Search	LOOKUP	MISSING	CatalogRules.cs:76 (read for MD-167 only)	Partial: type segments are read for inheritance, but no endpoint lists a type's segments with industry names for the maintenance grid (MD-168)
+masterB	BE_Outlet_Insert	LOGIC	MISSING	MasterDefinitions.cs:67-98 (unique per district :88, creator/date :94, segments :97)	Partial: dup check, fields, decimal/NULL coords (MD-162 fix) ported; outletImagePath / image upload (MD-164, D-11) not captured anywhere although mobile reads it (FieldSurveyService.cs:44)
+masterB	BE_Outlet_Search	LOOKUP	MISSING	MasterEntity.cs:131-188 (list: LIKE Ar/En, status, f.<field> filters); MasterDefinitions.cs:67-98	type/chain/city/region/district/text/status filters ported, but creation-date from/to range filter (MD-170) is absent (creationDate has no filter)
+masterB	BE_Outlet_SearchAll	LOOKUP	MISSING	MasterEntity.cs:131-188 (list: LIKE Ar/En, status, f.<field> filters); MasterDefinitions.cs:67-98	same as Outlet_Search: creationDate range filter (MD-170) missing
+masterB	BE_Outlet_Update	LOGIC	MISSING	MasterEntity.cs:220-293 (save; unique 267-281); MasterDefinitions.cs:67-98	Partial: per-district dup check excl. self, isActive honoured (D-10), creator kept (MD-165 fix) ported; outletImagePath cannot be edited (MD-164)
+masterB	BE_Pack_Search	LOOKUP	MISSING	MasterEntity.cs:131-188 (list: LIKE Ar/En, status, f.<field> filters); MasterDefinitions.cs:195-212	Partial: unit/type/use/status filters + names ported; ORDER BY sizeUnitId, packTypeId (MD-144, 05 §4) not reproduced (default packId desc); size filter not exposed (legacy page passed -1)
+masterB	BE_Pack_SearchAll	LOOKUP	MISSING	MasterEntity.cs:131-188 (list: LIKE Ar/En, status, f.<field> filters); MasterDefinitions.cs:195-212	same as Pack_Search: default ordering sizeUnitId, packTypeId missing
+masterB	BE_Product_SearchByBrandID	LOOKUP	MISSING	MasterEntity.cs:131-188 (list: LIKE Ar/En, status, f.<field> filters); MasterDefinitions.cs:165-192 (brandId filter)	Partial: products list filtered by brand exists, but pack use/type/unit/size grid filters (MD-121) and hiding products with inactive packs (MD-128) are not reproduced
+planning	BE_Schedule_Search	LOOKUP	MISSING	MasterDefinitions.cs:265-270 (year field not Filter, no SearchProperties); MasterEntity.cs:166-168 default id DESC; VisitPlanningService.cs:42	Planning lookup ported; admin Schedules list lacks year filter (PLN-083) and year,month ordering
+planning	BE_periods_SelectAll	LOOKUP	MISSING	CampaignService.cs:55-58 (PeriodItem.Executions, CampaignContracts.cs:60); ExecutionService.cs:113-116	Partial: grid count is number of executions, not COUNT of report instances (PLN-074, AddCampaign.aspx ReportInstanceCount); undocumented
+planning	BE_reportSets_SelectAll	LOOKUP	MISSING	CampaignService.cs:42-53 (active, id DESC); ReportSetItem CampaignContracts.cs:49	Partial: segment/classification/category/packUse names with "متعدد"/"الكل" labels shown in legacy product grid are not returned
+masterA	BE_Brand_ActivateDeactivate	CRUD	PORTED	MasterEntity.cs:295-301; MasterDefinitions.cs:152; MasterDataController PATCH {entity}/{id}/active	No cascade (MD-009), same as SP.
+masterA	BE_Brand_Delete	CRUD	PORTED	MasterEntity.cs:303-316	Hard delete; FK violation now returns a 409 message (MD-010) instead of a raw SQL error.
+masterA	BE_Brand_Insert	LOGIC	PORTED	MasterEntity.cs:220-293 (unique 268-281, isActive=true 230); MasterDefinitions.cs:158,161-162; CatalogRules.cs:47-53 (MD-102)	Global Ar then En dup check, links all survey-3 questions. Segment now required (MD-100 fix). The AddBrand page's initial product grid is not part of this SP.
+masterA	BE_Brand_Search	LOOKUP	PORTED	MasterEntity.cs:136-163; MasterDefinitions.cs:153-158	LIKE Ar/En, manufacturer/segment filters (Ref Filter=true), status filter. The default status is "all", not active (the UI picks it).
+masterA	BE_Brand_SearchAll	LOOKUP	PORTED	MasterEntity.cs:131-188 with status=all	Same as Search without the status filter.
+masterA	BE_Brand_SelectByID	LOOKUP	PORTED	MasterEntity.cs:190-201; MasterDefinitions.cs:154 (industryId = Segment.IndustryId)	Returns the brand + industryId. A left-style include: brand without segment still returned (legacy inner join returned nothing).
+masterA	BE_Brand_SelectByManufacturerId	CRUD	PORTED	MasterEntity.cs:203-216; MasterDefinitions.cs:159 (ParentProperty ManufacturerId)	lookup?parentId=; active-only unless all=true (SP had no isActive filter).
+masterA	BE_Brand_Update	LOGIC	PORTED	MasterEntity.cs:220-293 (unique excl. self 277-278, isActive 235); MasterDefinitions.cs:161-163; CatalogRules.cs:19-34 (MD-111)	Regenerates the names of this brand's products only (legacy rewrote all products; same net result).
+planning	BE_Campaign_ActivateDeactivate	CRUD	PORTED	CampaignService.cs:95-100; PlanningController.cs:28	
+planning	BE_Campaign_Delete	CRUD	PORTED	CampaignService.cs:102-117	Hard delete; explicitly clears question links in a transaction; refused when visits linked (legacy FK error)
+planning	BE_Campaign_Insert	LOGIC	PORTED	CampaignService.cs:69-81,119-134	Global unique AR/EN (PLN-022); defaults PLN-023
+planning	BE_Campaign_SelectAll	CRUD	PORTED	CampaignService.cs:19-35 (OrderByDescending CampaignId :31)	UpdateDeal grid = ListAsync(dealId); dropdown uses elsewhere covered by VisitPlanningService.cs:32 / ExecutionService
+planning	BE_Campaign_SelectById	LOOKUP	PORTED	CampaignService.cs:37-40,60	Returns deal names
+planning	BE_Campaign_SelectbyDealId	CRUD	PORTED	CampaignService.cs:22,31; VisitPlanningService.cs:32-34	Planning cascade adds isActive campaign+deal filter (not in SP)
+mobile_portal_exec	BE_Campaign_SelectbyuserId	LOOKUP	PORTED	ClientPortal/ClientPortalService.cs:114-115	Scoped by customerId from claim (same set as customerUser->customer); admin = all (RPT-008). Order irrelevant (used as id list, D-03).
+planning	BE_Campaign_isConfigured	CRUD	PORTED	CampaignService.cs:551-566 (c.IsConfigured=true :563)	
+planning	BE_CampaignsBrandsQuestions_Delete	CRUD	PORTED	CampaignService.cs:338 (also :362, :209)	Filtered by reportSetId (report set belongs to campaign)
+planning	BE_CampaignsBrandsQuestions_Insert	LOGIC	PORTED	CampaignService.cs:418-424	Create/reactivate brandsQuestions then link (PLN-053)
+planning	BE_CampaignsBrands_Delete	LOGIC	PORTED	CampaignService.cs:205-210	Question links deleted first (PLN-032) in transaction
+planning	BE_CampaignsBrands_Insert	CRUD	PORTED	CampaignService.cs:211-212	Only missing rows added (idempotent)
+planning	BE_CampaignsBrands_SelectbyCampaignId	LOOKUP	PORTED	CampaignService.cs:168; manufacturer via ScopeOptions tree :152-161	Also used by client CustomizedReports BrandController (client portal, to do)
+planning	BE_CampaignsBrands_SelectbyReportSetId	LOOKUP	PORTED	CampaignService.cs:50,64	Distinct brands of report set questions
+planning	BE_CampaignsDistricts_Delete	CRUD	PORTED	CampaignService.cs:224-230	Districts with campaign visits kept and reported (legacy silent no-op)
+planning	BE_CampaignsDistricts_Insert	CRUD	PORTED	CampaignService.cs:231-232; VisitPlanningService.cs:305-311	
+planning	BE_CampaignsDistricts_SelectCities	LOOKUP	PORTED	ClientPortalService.cs:99,119-121	Via BE_City_SelectByCampaign (ExecutionOverview RPT-049); other caller Executioner.aspx (do not port)
+planning	BE_CampaignsDistricts_SelectbyCampaignId	LOOKUP	PORTED	CampaignService.cs:166	
+planning	BE_CampaignsManufacturersQuestions_Delete	CRUD	PORTED	CampaignService.cs:337 (also :361, :218)	
+planning	BE_CampaignsManufacturersQuestions_Insert	LOGIC	PORTED	CampaignService.cs:452-466	Create/reactivate manufacturersQuestions; duplicate link skipped
+planning	BE_CampaignsManufacturers_Delete	LOGIC	PORTED	CampaignService.cs:215-219	Question links deleted first
+planning	BE_CampaignsManufacturers_Insert	CRUD	PORTED	CampaignService.cs:220-221	
+planning	BE_CampaignsManufacturers_SelectbyReportSetId	LOOKUP	PORTED	CampaignService.cs:49,64	
+planning	BE_CampaignsProductsQuestions_Insert	LOGIC	PORTED	CampaignService.cs:434-439	
+planning	BE_CampaignsProducts_Delete	LOGIC	PORTED	CampaignService.cs:197-201	Question links deleted first
+planning	BE_CampaignsProducts_Insert	LOGIC	PORTED	CampaignService.cs:184-190,202-203,211-212	Product brings its brand (PLN-031)
+planning	BE_CampaignsProducts_SelectbyCampaignId	LOOKUP	PORTED	CampaignService.cs:169; brand/manufacturer via ScopeOptions tree :149-161	Also used by client ProductControlelr (client portal, to do)
+planning	BE_CampaignsProducts_SelectbyReportSetId	LOOKUP	PORTED	CampaignService.cs:51,64	
+planning	BE_CampaignsProuctsQuestions_Delete	CRUD	PORTED	CampaignService.cs:339 (also :363, :200)	
+planning	BE_CampaignsVisits_Insert	LOGIC	PORTED	VisitPlanningService.cs:301-313	District auto-added (PLN-097); existing link skipped, freqNo=1 (SP count+1 could only be 1 due to PK)
+planning	BE_CampaignsVisits_SelectbyVisitId	LOOKUP	PORTED	VisitPlanningService.cs:53; :247	
+masterA	BE_Category_ActivateDeactivate	CRUD	PORTED	MasterEntity.cs:295-301; MasterDefinitions.cs:127	
+masterA	BE_Category_Delete	CRUD	PORTED	MasterEntity.cs:303-316	
+masterA	BE_Category_Insert	LOGIC	PORTED	MasterEntity.cs:220-293; MasterDefinitions.cs:127-135	Global Ar/En dup check; classificationId, names, short name (required, max 30, MD-082), remarks; active.
+masterA	BE_Category_Search	LOOKUP	PORTED	MasterEntity.cs:136-163; MasterDefinitions.cs:128-130,135	industry/segment/classification filters (paths via Classification.Segment), LIKE Ar/En, status.
+masterA	BE_Category_SearchAll	LOOKUP	PORTED	MasterEntity.cs:131-188 status=all	
+masterA	BE_Category_SearchBySegment	LOOKUP	PORTED	MasterEntity.cs:203-216; MasterDefinitions.cs:136 (ParentProperty Classification.SegmentId, LookupActiveOnly=false, MD-272)	Categories of a segment, any status. Name/industry/classification args of the SP were not used by callers (MD-086).
+masterA	BE_Category_SelectByCampaignId	LOOKUP	PORTED	ClientPortalService.cs:124-126 (RPT-013), ExecutionAsync 93-102	Distinct categories of the campaign's products for Execution Overview. Returns id+names only (not the joined hierarchy columns), sorted by EN name.
+mobile_portal_exec	BE_Category_SelectByCampaignUser	LOOKUP	PORTED	ClientPortalService.cs:123-125	DISTINCT categories of campaignsProducts in scope; only id/names returned (legacy also returned classification/industry/segment columns); ordered by EN name.
+masterA	BE_Category_SelectByID	LOOKUP	PORTED	MasterEntity.cs:190-201; MasterDefinitions.cs:128-130	Returns industryId/segmentId/classificationId via dotted paths.
+masterA	BE_Category_Update	LOGIC	PORTED	MasterEntity.cs:220-293; MasterDefinitions.cs:138-140 (MD-084); CatalogRules.cs:19-34	Dup check excl. self, isActive honoured; regenerates names of this category's products only.
+masterA	BE_Chain_ActivateDeactivate	CRUD	PORTED	MasterEntity.cs:295-301; MasterDefinitions.cs:60	
+masterA	BE_Chain_Delete	CRUD	PORTED	MasterEntity.cs:303-316	The -1 sentinel cannot be reached (BaseFilter only applies to queries; delete by id -1 not blocked by filter, but FK use blocks it).
+masterA	BE_Chain_Insert	LOGIC	PORTED	MasterEntity.cs:220-293; MasterDefinitions.cs:60-63	Global Ar/En dup check.
+masterA	BE_Chain_Search	CRUD	PORTED	MasterEntity.cs:117-123,136-154; MasterDefinitions.cs:64 (BaseFilter ChainId != -1, MD-157)	
+masterA	BE_Chain_SearchAll	CRUD	PORTED	MasterEntity.cs:131-188; MasterDefinitions.cs:64	
+masterA	BE_Chain_SelectByID	CRUD	PORTED	MasterEntity.cs:190-201	
+masterA	BE_Chain_Update	LOGIC	PORTED	MasterEntity.cs:220-293; MasterDefinitions.cs:63	
+users_surveys	BE_ChoiceList_ActivateDeactivate	CRUD	PORTED	Application/Surveys/SurveyContentService.cs:120-126	Toggle isActive; system lists refused (the legacy grid disabled it, MD-242).
+users_surveys	BE_ChoiceList_Delete	CRUD	PORTED	SurveyContentService.cs:128-137 (MD-242/248)	Hard delete; refused for system lists and lists used by questions (legacy relied on FK error); choices cascade.
+users_surveys	BE_ChoiceList_Insert	CRUD	PORTED	SurveyContentService.cs:53-74 (MD-241)	isAppRecord=0, isActive=1; list + choices in one transaction.
+users_surveys	BE_ChoiceList_Search	CRUD	PORTED	SurveyContentService.cs:24-40 (MD-247)	LIKE Ar/En + status, ORDER BY id DESC. En column searched only for Latin-1 text; NULL text returns all; no paging (legacy paging was broken).
+users_surveys	BE_ChoiceList_SearchAll	CRUD	PORTED	SurveyContentService.cs:24-40	Status "all" branch; ORDER BY id DESC.
+users_surveys	BE_ChoiceList_SelectbyId	CRUD	PORTED	SurveyContentService.cs:42-51	Header + choices + inUse flag.
+users_surveys	BE_Choices_Delete	CRUD	PORTED	SurveyContentService.cs:95-97 (MD-245)	Choices removed from the submitted list are deleted in the list-save transaction.
+users_surveys	BE_Choices_Insert	CRUD	PORTED	SurveyContentService.cs:64-66,113,160-170 (MD-241/244)	Order = 1-based position; choiceValue = integer En text else NULL (legacy add-list page passed NULL; MD-244 rule applied everywhere).
+users_surveys	BE_Choices_SelectbyChoiceListId	CRUD	PORTED	SurveyContentService.cs:47; ClientPortal/ClientPortalService.cs:127-129 (RPT-025); Planning/CampaignService.cs:258-259	ORDER BY choiceOrder (NULL orders last, then id tie-break).
+users_surveys	BE_Choices_SelectbyReportId	LOOKUP	PORTED	Planning/CampaignService.cs:254-259 (PLN-045); architecture.md:154	Choices of the list of the report question with MAX(questionId); kept on purpose (D-35). Ordered by choiceOrder; only for report types with answer choices (page rule).
+masterA	BE_City_ActivateDeactivate	CRUD	PORTED	MasterEntity.cs:295-301; MasterDefinitions.cs:36	
+masterA	BE_City_Delete	CRUD	PORTED	MasterEntity.cs:303-316	
+masterA	BE_City_Insert	LOGIC	PORTED	MasterEntity.cs:220-293; MasterDefinitions.cs:36-39	Ar/En max 50, global dup check. Remarks field added.
+masterA	BE_City_Search	CRUD	PORTED	MasterEntity.cs:136-154	
+masterA	BE_City_SearchAll	CRUD	PORTED	MasterEntity.cs:131-188 status=all	
+masterA	BE_City_SelectAll	CRUD	PORTED	MasterEntity.cs:203-216; MasterDefinitions.cs:40-41 (LookupActiveOnly=false, MD-270)	All cities, any status.
+masterA	BE_City_SelectByID	CRUD	PORTED	MasterEntity.cs:190-201	
+masterA	BE_City_Update	LOGIC	PORTED	MasterEntity.cs:220-293	
+masterA	BE_Classifications_ActivateDeactivate	CRUD	PORTED	MasterEntity.cs:295-301; MasterDefinitions.cs:118	
+masterA	BE_Classifications_Delete	CRUD	PORTED	MasterEntity.cs:303-316	
+masterA	BE_Classifications_Insert	LOGIC	PORTED	MasterEntity.cs:220-293; MasterDefinitions.cs:118-123	parentClassificationId/isParentClassification left NULL as legacy callers did.
+masterA	BE_Classifications_Search	CRUD	PORTED	MasterEntity.cs:136-163; MasterDefinitions.cs:120 (segmentId filter)	Also an industry filter now.
+masterA	BE_Classifications_SearchAll	CRUD	PORTED	MasterEntity.cs:131-188 status=all	
+masterA	BE_Classifications_SearchBySegment	CRUD	PORTED	MasterEntity.cs:203-216; MasterDefinitions.cs:124 (ParentProperty SegmentId, active-only default, MD-073)	
+masterA	BE_Classifications_SelectbyId	LOOKUP	PORTED	MasterEntity.cs:190-201; MasterDefinitions.cs:119 (industryId = Segment.IndustryId)	
+masterA	BE_Classifications_Update	LOGIC	PORTED	MasterEntity.cs:220-293	
+mobile_portal_exec	BE_Counters_ExecutionLocations	LOOKUP	PORTED	ClientPortalService.cs:173-180,193-195	Completed visits (3), endTime in window, distinct city/region/district via campaignsDistricts.
+mobile_portal_exec	BE_Counters_ExecutionOutlets	LOOKUP	PORTED	ClientPortalService.cs:181-185	Distinct outlets, completed, in window, by execution campaign.
+users_surveys	BE_CustomerUser_ActivateDeactivate	CRUD	PORTED	Infrastructure/Users/UserAdminService.cs:298-305	Sets customerUsers.isActive; also revokes refresh tokens on deactivate (D-14).
+users_surveys	BE_CustomerUser_SelectbyId	LOOKUP	PORTED	UserAdminService.cs:236-242 (+ :443-447)	Edit/reset-password load by id; username via separate lookup (no login gives "" instead of no row).
+users_surveys	BE_CustomerUser_Update	CRUD	PORTED	UserAdminService.cs:275-296	userSecId unchanged (MD-194). Empty job title stored NULL instead of ""; session revoke on deactivate/customer change (D-14).
+masterA	BE_Customer_ActivateDeactivate	CRUD	PORTED	MasterEntity.cs:295-301; MasterDefinitions.cs:235,246	Admin-only.
+masterA	BE_Customer_Delete	CRUD	PORTED	MasterEntity.cs:303-316	
+masterA	BE_Customer_Insert	CRUD	PORTED	MasterEntity.cs:220-293; MasterDefinitions.cs:235-248	No dup check (MD-181), contact e-mail required (MD-180), empty -> NULL, active. logoImgPath not exposed (legacy always NULL). Returns the new id (legacy returned row without id).
+masterA	BE_Customer_Search	CRUD	PORTED	MasterEntity.cs:136-154; MasterDefinitions.cs:247 (CustomerName, CustomerNameEn, ContactPerson; MD-185)	No ISNULL->'' (nulls returned as null).
+masterA	BE_Customer_SearchAll	CRUD	PORTED	MasterEntity.cs:131-188 status=all	
+masterA	BE_Customer_SelectAll	CRUD	PORTED	MasterEntity.cs:203-216; MasterDefinitions.cs:248 (LookupActiveOnly=false)	Customer dropdown (CustomerUsers filter, deals) via lookup, all statuses.
+masterA	BE_Customer_SelectById	CRUD	PORTED	MasterEntity.cs:190-201	
+planning	BE_Deal_ActivateDeactivate	CRUD	PORTED	MasterEntity.cs:295-301; MasterDefinitions.cs:252	
+planning	BE_Deal_Delete	CRUD	PORTED	MasterEntity.cs:303-317	FK failure -> conflict message (PLN-009)
+planning	BE_Deal_Search	LOOKUP	PORTED	MasterEntity.cs:131-168; MasterDefinitions.cs:259 (search props), customerId Ref filter	status active/inactive, LIKE name AR/EN/customer, default id DESC
+planning	BE_Deal_SearchAll	LOOKUP	PORTED	MasterEntity.cs:131-168 (status all)	
+planning	BE_Deal_SelectAll	LOOKUP	PORTED	MasterEntity.cs:203-215; MasterDefinitions.cs:262-263	Dropdowns use master lookup (all deals, LookupActiveOnly=false); ordered by name, not dealId DESC
+mobile_portal_exec	BE_Deal_SelectByCustomerId	LOOKUP	PORTED	ClientPortalService.cs:73-79	deals.customerId = X ORDER BY dealId DESC (admin all). Its legacy caller (customized reports, RPT-011) is deferred; the query is reused for Ready-Made.
+planning	BE_Deal_SelectById	LOOKUP	PORTED	MasterEntity.cs:190-200	
+masterA	BE_District_ActivateDeactivate	CRUD	PORTED	MasterEntity.cs:295-301; MasterDefinitions.cs:51	
+masterA	BE_District_Delete	CRUD	PORTED	MasterEntity.cs:303-316	
+masterA	BE_District_Insert	LOGIC	PORTED	MasterEntity.cs:220-293; MasterDefinitions.cs:51-56	Global Ar/En dup check (not per region), as legacy.
+masterA	BE_District_Search	LOOKUP	PORTED	MasterEntity.cs:136-163; MasterDefinitions.cs:52-53 (regionId + cityId filters)	The city-only filter now works (D-26/MD-043 fix).
+masterA	BE_District_SearchAll	LOOKUP	PORTED	MasterEntity.cs:131-188 status=all	
+masterA	BE_District_SearchOutlet	LOOKUP	PORTED	VisitPlanningService.cs:65-89 (PLN-092/093)	Active outlets grouped by district. District is required (legacy page also required it client-side). City/region filters are implied by the district.
+masterA	BE_District_SearchVisit	LOOKUP	PORTED	VisitPlanningService.cs:39-62 (PLN-091)	Active visits of employee+schedule grouped by district.
+masterA	BE_District_SelectByID	LOOKUP	PORTED	MasterEntity.cs:190-201; MasterDefinitions.cs:52 (cityId = Region.CityId)	
+masterA	BE_District_SelectByRegionID	LOOKUP	PORTED	MasterEntity.cs:203-216; MasterDefinitions.cs:57 (ParentProperty RegionId)	Active-only unless all=true (SP had no filter). cityId not returned (not needed for cascades).
+masterA	BE_District_Update	LOGIC	PORTED	MasterEntity.cs:220-293	
+users_surveys	BE_Employee_SearchByRole	LOOKUP	PORTED	Application/Planning/VisitPlanningService.cs:18-28 (PLN-090)	Active employees with the Surveyors role. Selects role by Name "Surveyors" instead of RoleId 2 - confirm AspNetRoles Id 2 = Surveyors. Legacy type/-1 bugs not reproduced. Ordered by name.
+users_surveys	BE_Employee_SelectByID	LOOKUP	PORTED	UserAdminService.cs:82-89	Employee + UserName by id (also returns role ids).
+mobile_portal_exec	BE_Execution_Insert	CRUD	PORTED	ExecutionService.cs:128-141	PLN-125 defaults (now, pending, manual, published, active) + server validation (wave-1 §4 #17).
+mobile_portal_exec	BE_Execution_Search	LOOKUP	PORTED	ExecutionService.cs:20-40; ExecutionReportParityTests	Same filters; month filter made sargable; ORDER BY executionEndTime DESC + id tie-break (wave-1 §4 #1,#2).
+mobile_portal_exec	BE_Execution_SelectAll	LOOKUP	PORTED	ClientPortalService.cs:81-91 (admin branch)	Ready-Made admin list ORDER BY executionEndTime DESC, filtered to status 23 (page rule RPT-041). Admin execution list uses Search.
+mobile_portal_exec	BE_Execution_SelectAllStatus	CRUD	PORTED	ExecutionService.cs:110-111	statusTypeId=2.
+mobile_portal_exec	BE_Execution_SelectDetailsById	LOOKUP	PORTED	ExecutionService.cs:68-100 (window :90)	v_ExecutionDetails window recomputed (PLN-142); parity-tested.
+mobile_portal_exec	BE_Execution_SelectbyId	LOOKUP	PORTED	ExecutionService.cs:68-100	Execution + campaign + status names.
+masterB	BE_Industry_ActivateDeactivate	CRUD	PORTED	MasterEntity.cs:295-301 (PATCH .../active); MasterDefinitions.cs:101-106	
+masterB	BE_Industry_Delete	CRUD	PORTED	MasterEntity.cs:303-316 (hard delete, FK conflict msg MD-010)	
+masterB	BE_Industry_Insert	LOGIC	PORTED	MasterDefinitions.cs:101-106 Names(IndustryName,IndustryNameEn); MasterEntity.cs:220-293 (save; unique 267-281); isActive=true :230	returns id instead of row
+masterB	BE_Industry_Search	CRUD	PORTED	MasterEntity.cs:131-188 (list: LIKE Ar/En, status, f.<field> filters); status=active	
+masterB	BE_Industry_SearchAll	CRUD	PORTED	MasterEntity.cs:131-188 (list: LIKE Ar/En, status, f.<field> filters); status=all	
+masterB	BE_Industry_SelectAll	CRUD	PORTED	MasterEntity.cs:203-216 (lookup); LookupActiveOnly=false MasterDefinitions.cs:105 (MD-270)	
+masterB	BE_Industry_SelectByID	CRUD	PORTED	MasterEntity.cs:190-201 (GET api/master/{e}/{id})	
+masterB	BE_Industry_Update	LOGIC	PORTED	MasterEntity.cs:220-293 (save; unique 267-281) (excl. self :277-278); isActive :235	
+mobile_portal_exec	BE_IntervalType_SelectAll	CRUD	PORTED	ExecutionService.cs:107-108	No filter.
+masterB	BE_Manufacturer_ActivateDeactivate	CRUD	PORTED	MasterEntity.cs:295-301 (PATCH .../active)	
+masterB	BE_Manufacturer_Delete	CRUD	PORTED	MasterEntity.cs:303-316 (hard delete, FK conflict msg MD-010)	manufacturersQuestions cascade via FK (MD-096)
+masterB	BE_Manufacturer_Search	CRUD	PORTED	MasterEntity.cs:131-188 (list: LIKE Ar/En, status, f.<field> filters); status=active	
+masterB	BE_Manufacturer_SearchAll	CRUD	PORTED	MasterEntity.cs:131-188 (list: LIKE Ar/En, status, f.<field> filters); status=all	
+masterB	BE_Manufacturer_SelectAll	CRUD	PORTED	MasterEntity.cs:203-216 (lookup); LookupActiveOnly=false MasterDefinitions.cs:149 (MD-270)	
+masterB	BE_Manufacturer_SelectByID	CRUD	PORTED	MasterEntity.cs:190-201 (GET api/master/{e}/{id})	
+masterB	BE_Manufacturer_Update	LOGIC	PORTED	MasterEntity.cs:220-293 (save; unique 267-281); MasterDefinitions.cs:142-151	logoImgPath kept (MD-094 page defect fixed); no re-linking on cooler change, same as legacy
+masterB	BE_OutletSegment_Insert	LOGIC	PORTED	CatalogRules.cs:73-79 (MD-167); MasterDefinitions.cs:97	-1/existing-id signalling replaced by skipping existing links
+masterB	BE_OutletType_SelectAll	CRUD	PORTED	MasterEntity.cs:203-216 (lookup); MasterDefinitions.cs:288-291	lookup returns active types only unless all=true
+masterB	BE_Outlet_ActivateDeactivate	CRUD	PORTED	MasterEntity.cs:295-301 (PATCH .../active)	
+masterB	BE_Outlet_Delete	CRUD	PORTED	MasterEntity.cs:303-316 (hard delete, FK conflict msg MD-010)	outletsSegments cascade by FK (MD-172)
+masterB	BE_Outlet_SearchVisit	LOOKUP	PORTED	VisitPlanningService.cs:64-89 (PLN-092/093)	assigned flag counts only active visits (SP: any visit); district required; ordered by name
+mobile_portal_exec	BE_Outlet_SelectByID	LOOKUP	PORTED	MasterData/MasterDefinitions.cs:67-73 (MasterEntity<Outlet>.GetAsync, MasterEntity.cs:190)	Used by Admin Outlet/UpdateOutlet (02 §UI table), not by mobile (01 §4 last para). City/region resolved via virtual paths District.Region.CityId/RegionId.
+masterB	BE_PackSizeUnit_ActivateDeactivate	CRUD	PORTED	MasterEntity.cs:295-301 (PATCH .../active)	
+masterB	BE_PackSizeUnit_Delete	CRUD	PORTED	MasterEntity.cs:303-316 (hard delete, FK conflict msg MD-010)	
+masterB	BE_PackSizeUnit_Insert	LOGIC	PORTED	MasterDefinitions.cs:221-232; MasterEntity.cs:220-293 (save; unique 267-281)	D-04 fix: names and letters now captured (legacy page always failed)
+masterB	BE_PackSizeUnit_SearchByName	CRUD	PORTED	MasterEntity.cs:131-188 (list: LIKE Ar/En, status, f.<field> filters)	
+masterB	BE_PackSizeUnit_Select	CRUD	PORTED	MasterEntity.cs:203-216 (lookup) / MasterEntity.cs:131-188 (list: LIKE Ar/En, status, f.<field> filters)	
+masterB	BE_PackSizeUnit_SelectByID	CRUD	PORTED	MasterEntity.cs:190-201 (GET api/master/{e}/{id})	
+masterB	BE_PackType_ActivateDeactivate	CRUD	PORTED	MasterEntity.cs:295-301 (PATCH .../active)	
+masterB	BE_PackType_Delete	CRUD	PORTED	MasterEntity.cs:303-316 (hard delete, FK conflict msg MD-010)	
+masterB	BE_PackType_Insert	LOGIC	PORTED	MasterDefinitions.cs:213-220; MasterEntity.cs:220-293 (save; unique 267-281)	
+masterB	BE_PackType_SearchByName	CRUD	PORTED	MasterEntity.cs:131-188 (list: LIKE Ar/En, status, f.<field> filters)	new list also offers a status filter (legacy had none, MD-149)
+masterB	BE_PackType_SelectAll	CRUD	PORTED	MasterEntity.cs:203-216 (lookup) / MasterEntity.cs:131-188 (list: LIKE Ar/En, status, f.<field> filters)	
+masterB	BE_Pack_ActivateDeactivate	CRUD	PORTED	MasterEntity.cs:295-301 (PATCH .../active)	
+masterB	BE_Pack_Delete	CRUD	PORTED	MasterEntity.cs:303-316 (hard delete, FK conflict msg MD-010)	
+masterB	BE_Pack_Insert	CRUD	PORTED	MasterDefinitions.cs:195-212 (unique :205 MD-142, roundedSize :209); MasterEntity.cs:220-293 (save; unique 267-281)	catch-all -1 replaced by explicit duplicate message
+masterB	BE_Pack_SelectAll	LOOKUP	PORTED	MasterEntity.cs:131-188 (list: LIKE Ar/En, status, f.<field> filters); Display names MasterDefinitions.cs:198-200; MasterEntity.cs:203-216 (lookup)	
+masterB	BE_Pack_SelectByID	CRUD	PORTED	MasterEntity.cs:190-201 (GET api/master/{e}/{id})	
+masterB	BE_Product_ActivateDeactivate	CRUD	PORTED	MasterEntity.cs:295-301 (PATCH .../active)	
+masterB	BE_Product_Delete	CRUD	PORTED	MasterEntity.cs:303-316 (hard delete, FK conflict msg MD-010)	
+masterB	BE_Product_SelectAll	CRUD	PORTED	MasterEntity.cs:203-216 (lookup) / MasterEntity.cs:131-188 (list: LIKE Ar/En, status, f.<field> filters)	
+masterB	BE_Product_SelectByID	LOOKUP	PORTED	MasterEntity.cs:190-201 (GET api/master/{e}/{id}); MasterDefinitions.cs:166-170	returns manufacturerId and segmentId for the form cascades instead of classificationId/industryId
+masterB	BE_QuestionAnswerFormats_SelectAll	CRUD	PORTED	SurveyContentService.cs:178-179 (QuestionOptionsAsync)	returns active formats only (SP: all)
+masterB	BE_QuestionType_SelectAll	CRUD	PORTED	SurveyContentService.cs:176-177 (QuestionOptionsAsync)	returns active types only (SP: all)
+users_surveys	BE_Questions_ActivateDeactivate	CRUD	PORTED	SurveyContentService.cs:326-332 (MD-259)	Allowed for system questions too, as legacy.
+users_surveys	BE_Questions_Insert	CRUD	PORTED	SurveyContentService.cs:222-267 (MD-254)	isVisitLog=0, isAppRecord=0, isActive=1, plus default report/links in one transaction; ValueGeneratedNever ensures flags written (architecture.md:180).
+users_surveys	BE_Questions_Search	LOOKUP	PORTED	SurveyContentService.cs:191-210 (MD-259)	LIKE Ar/En/short, type NULL=all, status, ORDER BY id DESC, type name returned.
+users_surveys	BE_Questions_SearchAll	LOOKUP	PORTED	SurveyContentService.cs:191-210	Status "all" branch; ORDER BY id DESC.
+users_surveys	BE_Questions_SelectAll	CRUD	PORTED	SurveyContentService.cs:185-187 (MD-250)	Dependent-question dropdown: all questions incl. inactive, ORDER BY id DESC.
+users_surveys	BE_Questions_SelectAllbySurveyId	LOOKUP	PORTED	Planning/ReportDefinitionService.cs:86-89,186-188; sp-conversion-wave-1.md:24	Questions of a survey; excludes answer format 1 (filter moved from page C#, PLN-172/173); ordered by questionOrder, id.
+users_surveys	BE_Questions_SelectByID	CRUD	PORTED	SurveyContentService.cs:213-220	NULL dependQuestionId/choiceListId returned as null instead of 0 (intent kept).
+users_surveys	BE_Questions_SelectByReportId	LOOKUP	PORTED	ReportDefinitionService.cs:53-55; ClientPortalService.cs:63-65 (RPT-028); CampaignService.cs:342 (PLN-052)	ORDER BY questionOrder (+ questionId tie-break).
+masterB	BE_Region_ActivateDeactivate	CRUD	PORTED	MasterEntity.cs:295-301 (PATCH .../active)	
+masterB	BE_Region_Delete	CRUD	PORTED	MasterEntity.cs:303-316 (hard delete, FK conflict msg MD-010)	
+masterB	BE_Region_Insert	LOGIC	PORTED	MasterDefinitions.cs:43-50 (global unique, MD-032); MasterEntity.cs:220-293 (save; unique 267-281)	
+masterB	BE_Region_Search	LOOKUP	PORTED	MasterEntity.cs:131-188 (list: LIKE Ar/En, status, f.<field> filters); cityId filter + City.CityName MasterDefinitions.cs:44	
+masterB	BE_Region_SearchAll	LOOKUP	PORTED	MasterEntity.cs:131-188 (list: LIKE Ar/En, status, f.<field> filters); status=all	
+masterB	BE_Region_SelectAll	CRUD	PORTED	MasterEntity.cs:203-216 (lookup) / MasterEntity.cs:131-188 (list: LIKE Ar/En, status, f.<field> filters)	
+masterB	BE_Region_SelectByCityID	CRUD	PORTED	MasterEntity.cs:203-216 (lookup) parentId=cityId (MasterDefinitions.cs:48)	lookup is active-only by default (MD-271); all=true gives the SP's unfiltered list
+masterB	BE_Region_SelectByID	CRUD	PORTED	MasterEntity.cs:190-201 (GET api/master/{e}/{id})	
+masterB	BE_Region_Update	LOGIC	PORTED	MasterEntity.cs:220-293 (save; unique 267-281); MasterDefinitions.cs:43-50	
+planning	BE_ReportParameterValue_GetCategory	LOGIC	PORTED	CampaignService.cs:468-472,494	Single distinct -> id else NULL
+planning	BE_ReportParameterValue_GetClassification	LOGIC	PORTED	CampaignService.cs:495	Also called by ClientSite ProductsSurvey (client portal, to do)
+planning	BE_ReportParameterValue_GetIndustry	LOGIC	PORTED	CampaignService.cs:497	
+planning	BE_ReportParameterValue_GetIndustryByBrand	LOGIC	PORTED	CampaignService.cs:481-483	Edge: brand with NULL segment counts as a distinct NULL in C# (SP inner join ignores it)
+planning	BE_ReportParameterValue_GetPackUseId	LOGIC	PORTED	CampaignService.cs:492,498	Edge: product without pack counts as NULL value in C# (SP inner join drops it)
+planning	BE_ReportParameterValue_GetSegment	LOGIC	PORTED	CampaignService.cs:496	Also called by ClientSite ProductsSurvey (client portal, to do)
+planning	BE_ReportParameterValue_GetSegmentByBrand	LOGIC	PORTED	CampaignService.cs:482	Edge: NULL segment counted as value
+mobile_portal_exec	BE_ReportType_SelectAll	CRUD	PORTED	ReportDefinitionService.cs:76-80	No filter.
+mobile_portal_exec	BE_ReportsQuestion_DeletebyReportId	CRUD	PORTED	ReportDefinitionService.cs:243-257 (ReplaceQuestions)	Delete-all + reinsert replaced by diff with same end state (wave-1 §4 #14).
+mobile_portal_exec	BE_ReportsQuestion_Insert	CRUD	PORTED	ReportDefinitionService.cs:98,108-109,254; SurveyContentService.cs:256	isRequiredQuestion=1 and order.
+mobile_portal_exec	BE_Reports_ActivateDeactivate	CRUD	PORTED	Planning/ReportDefinitionService.cs:161-165	ExecuteUpdate isActive.
+mobile_portal_exec	BE_Reports_Insert	CRUD	PORTED	ReportDefinitionService.cs:94-125; Surveys/SurveyContentService.cs:246-256 (default report)	isAppRecord/isDefault/isActive values as the pages sent; one SaveChanges.
+mobile_portal_exec	BE_Reports_Search	LOOKUP	PORTED	ReportDefinitionService.cs:19-40	Survey/type/active/name filters, EXISTS instead of DISTINCT, ORDER BY reportId DESC; LIKE escaping and varchar EN search (wave-1 §4 #15,#16).
+mobile_portal_exec	BE_Reports_SelectbyId	LOOKUP	PORTED	ReportDefinitionService.cs:44-71	Report + hasAnswerChoices (+ survey ids, questions).
+mobile_portal_exec	BE_Reports_Update	CRUD	PORTED	ReportDefinitionService.cs:149-158	name/nameEN/isActive/remarks + validation.
+planning	BE_Schedule_ActivateDeactivate	CRUD	PORTED	MasterEntity.cs:295-301; MasterDefinitions.cs:265	
+planning	BE_Schedule_Delete	CRUD	PORTED	MasterEntity.cs:303-317	
+planning	BE_Schedule_SelectAll	LOOKUP	PORTED	ExecutionService.cs:118-121; MasterDefinitions.cs:272-273	Name monthNameEN-year; order year,month
+planning	BE_Schedule_SelectByID	LOOKUP	PORTED	MasterEntity.cs:190-200; MasterDefinitions.cs:272-273	
+planning	BE_Schedule_Update	CRUD	PORTED	MasterEntity.cs:220-290; MasterDefinitions.cs:271	Adds duplicate-month check (unique)
+masterB	BE_Segment_ActivateDeactivate	CRUD	PORTED	MasterEntity.cs:295-301 (PATCH .../active)	
+masterB	BE_Segment_Delete	CRUD	PORTED	MasterEntity.cs:303-316 (hard delete, FK conflict msg MD-010)	
+masterB	BE_Segment_Search	LOOKUP	PORTED	MasterEntity.cs:131-188 (list: LIKE Ar/En, status, f.<field> filters); industryId filter MasterDefinitions.cs:108	storedInCoolers filter not exposed (legacy page passed NULL, MD-063; D-26 wanted it)
+masterB	BE_Segment_SearchAll	LOOKUP	PORTED	MasterEntity.cs:131-188 (list: LIKE Ar/En, status, f.<field> filters); status=all	storedInCoolers filter not exposed (as legacy page)
+masterB	BE_Segment_SelectAll	LOOKUP	PORTED	MasterEntity.cs:203-216 (lookup) / MasterEntity.cs:131-188 (list: LIKE Ar/En, status, f.<field> filters) (industry name via Display)	
+masterB	BE_Segment_SelectByID	LOOKUP	PORTED	MasterEntity.cs:190-201 (GET api/master/{e}/{id}) (industryName via Display MasterDefinitions.cs:108)	
+mobile_portal_exec	BE_StartEnd_GetByExecutionId_Periods	LOOKUP	PORTED	ClientPortalService.cs:163-166,98-100	Interval 1 window = fromPeriod.fromDate..toPeriod.toDate (end of day).
+mobile_portal_exec	BE_StartEnd_GetByExecutionId_Schedules	LOOKUP	PORTED	ClientPortalService.cs:163-168,98-100	Computed from schedule month/year directly instead of 'M-YYYY' strings (RPT-050).
+planning	BE_Status_SelectAllExecutionStatus	CRUD	PORTED	ExecutionService.cs:110-112	
+users_surveys	BE_SurveyQuestions_Insert	CRUD	PORTED	SurveyContentService.cs:409-415 (MD-254/256)	order 0; cooler flag only for survey 1.
+users_surveys	BE_SurveyQuestions_SelectByQuestion	LOOKUP	PORTED	SurveyContentService.cs:215-219,271,279-280 (MD-256)	Survey links of a question for the edit page and lock rules.
+users_surveys	BE_SurveyReports_Insert	CRUD	PORTED	SurveyContentService.cs:414; ReportDefinitionService.cs:123	isCoolerReport set only for survey 1 cooler questions; false for sum/percentage reports.
+users_surveys	BE_UserRole_SelectAll	CRUD	PORTED	UserAdminService.cs:34-39 (MD-201)	Roles for the employee checklist; excludes Client role Id "4" as the page did; ordered by Id.
+users_surveys	BE_UserRole_SelectByUserID	LOOKUP	PORTED	UserAdminService.cs:71-72,86,158	User roles via AspNetUserRoles join / UserManager.GetRolesAsync.
+planning	BE_Visit_GetVisitDetails	LOOKUP	PORTED	VisitPlanningService.cs:239-267	Legacy also required a campaign link and status type 1 (inner joins); C# does not
+planning	BE_Visit_Insert	LOGIC	PORTED	VisitPlanningService.cs:286-299	freqNo = count incl. inactive + 1
+planning	BE_Visit_InsertDetails	CRUD	PORTED	VisitPlanningService.cs:294	status 1, lat/long 0
+planning	BE_Visit_Review	LOOKUP	PORTED	VisitPlanningService.cs:202-237	architecture.md: parity-tested; adds paging/order by endTime
+planning	BE_Visit_Search	LOOKUP	PORTED	VisitPlanningService.cs:45-54	Employee+schedule, active only, grouped by district
+planning	BE_Visit_SelectByID	CRUD	PORTED	VisitPlanningService.cs:156-157	Copy reads source outlet
+planning	BE_Visit_SelectDetailByID	CRUD	PORTED	VisitPlanningService.cs:123-124	Completed check on remove
+planning	BE_campaignsExportFormats_Delete	CRUD	PORTED	CampaignService.cs:561	
+planning	BE_campaignsExportFormats_Insert	CRUD	PORTED	CampaignService.cs:562	isPublished=false; first format forced (PLN-075)
+planning	BE_campaignsExportFormats_SelectAll	CRUD	PORTED	CampaignService.cs:66	Execution-run use (PreviewExecution) is in later wave
+mobile_portal_exec	BE_city_SelectByCampaignUser	LOOKUP	PORTED	ClientPortalService.cs:119-121	DISTINCT cities of campaign districts in scope; campaign-only variant used by ExecutionAsync :98-100.
+planning	BE_periods_SelectbyId	CRUD	PORTED	CampaignService.cs:55-58 (period data in GetAsync); ExecutionService.cs:79-80	Edit form uses campaign detail; execution validation uses navigation props
+planning	BE_reportSets_Delete	CRUD	PORTED	CampaignService.cs:354-368	Question links removed explicitly; FK -> conflict
+planning	BE_reportSets_SelectById	LOOKUP	PORTED	CampaignService.cs:42-53,62-64	Report set + report id/name + entity ids for edit/copy
+mobile_portal_exec	MOB_Finish_WriteBrandsSurveys	LOGIC	PORTED	FieldSurveyService.cs:310-313,376-389	Upsert by (surveyQuestionId,visitId), last write wins. Errors now surfaced + one transaction (D-10/D-11) instead of swallowed.
+mobile_portal_exec	MOB_Finish_WriteManufacturersSurveys	LOGIC	PORTED	FieldSurveyService.cs:352-356,376-389	Upsert; match restricted to non-cooler rows (coolerEntityNo NULL). Transactional, validated (D-10/D-11).
+mobile_portal_exec	MOB_Finish_WriteProductsSurveys	LOGIC	PORTED	FieldSurveyService.cs:314-317,376-389	Same upsert pattern.
+mobile_portal_exec	MOB_LK_SelectChoicesByQuestionId	LOOKUP	PORTED	FieldSurveyService.cs:273-282	Choices of question's choiceList ORDER BY choiceOrder; MCQ only (MOB-060).
+mobile_portal_exec	MOB_LK_SelectQuestionsBySurvey	LOOKUP	PORTED	FieldSurveyService.cs:128,135,193,205 (survey membership); :266-282 (question master, dependQuestionId ?? 0)	Ordering by surveysQuestions.questionOrder per section (:147-148,232,247). Like legacy, questions.isActive not filtered (D-28 intent not applied).
+mobile_portal_exec	MOB_ManuSurv_SelectCoolersQuestionsByManufacturer	LOOKUP	PORTED	FieldSurveyService.cs:130-139,145-150	isCoolerQuestion=1, no surveyId filter, campaign-selected, active, ORDER BY questionOrder; kept only if in survey-1 master (MOB-063).
+mobile_portal_exec	MOB_ManuSurv_SelectManufacturers	LOOKUP	PORTED	FieldSurveyService.cs:109-117	Active manufacturers in visit campaigns with >=1 campaign question. Adds ORDER BY name; logoImgPath now returned (MOB-066).
+mobile_portal_exec	MOB_ManuSurv_SelectQuestionsByManufacturer	LOOKUP	PORTED	FieldSurveyService.cs:130-139,145-150	surveyId=1, isCoolerQuestion=0, active, campaign-selected, ORDER BY questionOrder.
+mobile_portal_exec	MOB_ProdSurv_SelectBrandsBySegment	LOOKUP	PORTED	FieldSurveyService.cs:162-182,229-256	Product-or-brand-in-campaign rule via EXISTS (no comma cross join); active brand. Parity-tested.
+mobile_portal_exec	MOB_ProdSurv_SelectBrandsQuestionsByBrand	LOOKUP	PORTED	FieldSurveyService.cs:186-195,231-233	surveyId=3, active, campaign-selected, ORDER BY questionOrder.
+mobile_portal_exec	MOB_ProdSurv_SelectIndustries	LOOKUP	PORTED	FieldSurveyService.cs:162-182,223-260	Active industries reachable via campaign products/brands; cross-join defect (empty result when productsQuestions/brandsQuestions empty) not reproduced.
+mobile_portal_exec	MOB_ProdSurv_SelectQuestionsByProduct	LOOKUP	PORTED	FieldSurveyService.cs:198-215,247-248	surveyId=4, active, campaign-selected, ORDER BY questionOrder.
+mobile_portal_exec	MOB_ProdSurv_SelectSegments	LOOKUP	PORTED	FieldSurveyService.cs:162-182,226-258	Active segments; same campaign rule.
+mobile_portal_exec	MOB_Visits_SelectCitiesByEmployee	LOOKUP	PORTED	FieldSurveyService.cs:32-39,56-57	Employee, isActive, statusId<>3, current month/year (IClock). Sorted by name (legacy unspecified, MOB-032). C# also requires status row to exist (as Summary SP).
+mobile_portal_exec	MOB_Visits_SelectDistrictsByRegionAndEmployee	LOOKUP	PORTED	FieldSurveyService.cs:32-39,60	Same eligibility, grouped under region.
+mobile_portal_exec	MOB_Visits_SelectOutletsByDistrictAndEmployee	LOOKUP	PORTED	FieldSurveyService.cs:41-52,62-69	chainId ISNULL 0, chainName ISNULL '---' at :45-46.
+mobile_portal_exec	MOB_Visits_SelectRegionsByCityAndEmployee	LOOKUP	PORTED	FieldSurveyService.cs:32-39,58	Same eligibility.
+mobile_portal_exec	MOB_Visits_SelectRemainingCounterByEmployee	LOOKUP	PORTED	FieldSurveyService.cs:37-39	statusId<>3 with status join.
+mobile_portal_exec	MOB_Visits_SelectSummaryByOutletAndEmployee	LOOKUP	PORTED	FieldSurveyService.cs:37-43,67-68	Visits ordered by visitFreqNo, assignedDate (legacy unordered).
+mobile_portal_exec	MOB_Visits_SelectTotalCounterByEmployee	LOOKUP	PORTED	FieldSurveyService.cs:32-36	Active current-month visits with a visitDetails row, any status.
+mobile_portal_exec	RPT_Chains_GetByChainName	LOOKUP	PORTED	Infrastructure/Import/OutletImportService.cs:47,72-76	Exact Arabic name match (trimmed).
+mobile_portal_exec	RPT_OutletTypes_GetByTypeName	LOOKUP	PORTED	OutletImportService.cs:48,80-85	Exact Arabic name match.
+planning	BE_Campaign_Update	LOGIC	PORTED_CHANGED	CampaignService.cs:83-93 (comment D-05); 03 §6 D-05	Flags kept instead of forced isActive=1/isPublished=0; dealId now updatable (SP did not update dealId, undocumented)
+planning	BE_CampaignsBrandsQuestions_ValidateCount	LOGIC	PORTED_CHANGED	CampaignService.cs:411-416; comment :388-390; 03 §6 D-09	Cap now counts the new question (<= MaxBrands)
+planning	BE_CampaignsCoolerQuestions_ValidateCount	LOGIC	PORTED_CHANGED	CampaignService.cs:398-404,445-450; 03 §6 D-09	Cooler cap incl. new question; q68 linked (PLN-054)
+planning	BE_CampaignsProductsQuestions_ValidateCount	LOGIC	PORTED_CHANGED	CampaignService.cs:429-432; 03 §6 D-09	Cap incl. new question (<= MaxProducts)
+planning	BE_CampaignsVisits_Delete	CRUD	PORTED_CHANGED	VisitPlanningService.cs:189-198 (comment :189); also :324	Completed visits keep their campaign link (new rule, documented in code comment only)
+masterA	BE_Chain_SelectAll	CRUD	PORTED_CHANGED	MasterEntity.cs:203-216; MasterDefinitions.cs:64	Lookup replaces SelectAll; excludes the -1 sentinel (MD-157) and is active-only by default (legacy included both).
+masterA	BE_Chains_GetById	LOOKUP	PORTED_CHANGED	CampaignService.cs:261-266; CampaignContracts.cs:41 (MD-158)	Virtual -88/-77 chains are prepended to the report-set chain list instead of resolved by id. EN label for -77 is "Outlets without chain" (legacy "Outlets (chains are not included)").
+users_surveys	BE_ChoiceList_SelectAll	CRUD	PORTED_CHANGED	SurveyContentService.cs:180-181	AddQuestion dropdown. New returns ACTIVE lists only and ORDER BY id ASC (legacy: all lists, id DESC). Not documented. Editing a question whose list is inactive: the list is absent from options (validation at :378 still accepts it).
+users_surveys	BE_ChoiceList_Update	CRUD	PORTED_CHANGED	SurveyContentService.cs:76-118; architecture.md:187 (D-23/MD-246)	Names/isActive/remarks saved; system lists refused (also server-side now).
+users_surveys	BE_Choices_ReOrder	CRUD	PORTED_CHANGED	SurveyContentService.cs:99-110; architecture.md:188 (D-23/MD-245)	Single-row reorder replaced by renumbering 1..n from the saved order.
+users_surveys	BE_Choices_Update	CRUD	PORTED_CHANGED	SurveyContentService.cs:103-110 (MD-245, D-23)	Text Ar/En updated, choiceValue recomputed, order renumbered; system lists refused.
+users_surveys	BE_CustomerUser_Delete	CRUD	PORTED_CHANGED	UserAdminService.cs:307-318; architecture.md:164 (D-13/MD-195)	Profile and login deleted together in one transaction; refused if login created outlets.
+users_surveys	BE_CustomerUser_Insert	CRUD	PORTED_CHANGED	UserAdminService.cs:244-273; architecture.md MD-192/203 row	Insert with isActive=1 + Identity user + Client role in one transaction. Wrong-column return bug not reproduced (EF returns the entity id).
+users_surveys	BE_CustomerUser_Search	LOOKUP	PORTED_CHANGED	UserAdminService.cs:209-234 (comment :225, MD-197)	Inner join to AspNetUsers kept; customer filter, status. Also matches username (documented in comment); adds ORDER BY customerName, fullName; NULL text returns all (legacy returned nothing).
+users_surveys	BE_CustomerUser_SearchAll	LOOKUP	PORTED_CHANGED	UserAdminService.cs:209-234 (status "all" branch :216-221)	Same as Search without status filter; same username-match addition.
+users_surveys	BE_CustomerUser_SelectbyUserId	LOOKUP	PORTED_CHANGED	Infrastructure/Auth/AuthService.cs:162-170,182-185; Infrastructure/DependencyInjection.cs:104-105; Application/ClientPortal/ClientPortalService.cs:25-26; architecture.md:166-167 (MD-222/224)	Login active check and customer scope (MD-198/RPT-003/004). Now also refuses users of an inactive customer and logins with no profile (documented). Portal context returns both customerName and customerNameEn (legacy returned only EN as customerName).
+masterA	BE_Customer_Update	CRUD	PORTED_CHANGED	MasterEntity.cs:220-293; 02-admin-master-data.md §5 D-02	Legacy page update was a no-op/forced isActive and logo NULL; now updates by id, honours isActive, keeps logo.
+planning	BE_Deal_Insert	LOGIC	PORTED_CHANGED	MasterDefinitions.cs:252-264 (Unique per customer :261); MasterEntity.cs:220-290; architecture.md:180	Per-customer uniqueness kept; hidden flags accessVisitLog/monitorProgress/autoReporting/isPublished no longer written (legacy wrote false; DB defaults now apply, documented)
+mobile_portal_exec	BE_Deal_SelectByUserId	LOOKUP	PORTED_CHANGED	ClientPortalService.cs:73-79; 04 D-02	Length-1 varchar param bug fixed: scoped by typed customerId.
+planning	BE_Deal_Update	LOGIC	PORTED_CHANGED	MasterDefinitions.cs:260-261 (comment PLN-005/006 + D-01); 03 §6 D-01	Uniqueness now per customer instead of global
+users_surveys	BE_Employee_ActivateDeactivate	CRUD	PORTED_CHANGED	UserAdminService.cs:169-180; architecture.md:162 (D-01/MD-207)	Legacy UI never called this SP (adapter mapped to Industry SP); new code toggles employees.isActive as intended; self-deactivation refused.
+users_surveys	BE_Employee_Delete	CRUD	PORTED_CHANGED	UserAdminService.cs:182-199; architecture.md:163 (D-13/MD-206)	Refused when employee has visits or login created outlets; employee + login deleted in one transaction.
+users_surveys	BE_Employee_Insert	CRUD	PORTED_CHANGED	UserAdminService.cs:91-121; architecture.md MD-192/203 row	supervisorId/company/qualification left NULL, isActive=1, hire date default today (MD-202); now transactional with Identity user + roles.
+users_surveys	BE_Employee_Search	LOOKUP	PORTED_CHANGED	UserAdminService.cs:41-80; architecture.md:168 (D-26/MD-208/209)	Role filter via EXISTS (one row per employee, employees with no role kept unless role filter); status All works. Also matches username (not in legacy, not explicitly documented); ORDER BY employeeName added.
+users_surveys	BE_Employee_SearchAll	LOOKUP	PORTED_CHANGED	UserAdminService.cs:41-80 (status default branch :46-51); architecture.md:168	Same as Search without status filter.
+users_surveys	BE_Employee_SearchAllNoRoles	LOOKUP	PORTED_CHANGED	UserAdminService.cs:41-80 (no RoleId)	Name LIKE + username returned; no status filter. Adds username match and ordering.
+users_surveys	BE_Employee_SearchNoRoles	LOOKUP	PORTED_CHANGED	UserAdminService.cs:41-80 (Status active/inactive)	Name LIKE + status; adds username match and ordering.
+users_surveys	BE_Employee_Update	CRUD	PORTED_CHANGED	UserAdminService.cs:123-167; architecture.md:172 (MD-204)	supervisorId/idNo/userSecId kept instead of overwritten; roles fully replaced (MD-205); self-protection checks added.
+mobile_portal_exec	BE_Execution_Delete	LOGIC	PORTED_CHANGED	Planning/ExecutionService.cs:164-178; wave-1 §4 #5,#6	Instances then execution in one transaction; refused if reportSetsExecutions rows exist. Output-file cleanup deferred (PLN-129).
+mobile_portal_exec	BE_Execution_SelectbyUserId	LOOKUP	PORTED_CHANGED	ClientPortalService.cs:81-91; 04 D-02	Scoped by typed customerId (length-1 nvarchar bug fixed); ORDER BY executionEndTime DESC.
+mobile_portal_exec	BE_Execution_Update	CRUD	PORTED_CHANGED	ExecutionService.cs:143-155; wave-1 §4 #4,#7,#8	Refused for status 22/23; names regenerated; unused interval fields nulled.
+mobile_portal_exec	BE_ExportFormats_SelectAll	CRUD	PORTED_CHANGED	Planning/CampaignService.cs:278-280,556	Campaign wizard: active formats only and format 3 hidden (PLN-075).
+masterB	BE_Manufacturer_Insert	LOGIC	PORTED_CHANGED	MasterDefinitions.cs:142-151 (AfterSave :150); CatalogRules.cs:37-44; MasterEntity.cs:283-291 (transaction)	D-25 fix: survey-2 cooler questions really linked when isProvideCoolers; D-19/D-20: one transaction, errors no longer swallowed; skips already-linked questions
+masterB	BE_PackSizeUnit_Update	LOGIC	PORTED_CHANGED	MasterDefinitions.cs:230-231; CatalogRules.cs:19-34	D-05: regenerates only products using this unit
+masterB	BE_PackType_SelectByID	CRUD	PORTED_CHANGED	MasterEntity.cs:190-201 (GET api/master/{e}/{id}); 02 D-28/MD-148	loads inactive types too (legacy isActive=1 filter crashed the edit page)
+masterB	BE_PackType_Update	LOGIC	PORTED_CHANGED	MasterDefinitions.cs:218-219; CatalogRules.cs:19-34	D-05: regenerates only products using this pack type
+masterB	BE_Pack_Update	LOGIC	PORTED_CHANGED	MasterDefinitions.cs:209-211; CatalogRules.cs:19-34	D-05: regenerates names of this pack's products only (not all); roundedSize recomputed (MD-141); duplicate now reported (MD-142)
+masterB	BE_Product_API_Insert	LOGIC	PORTED_CHANGED	MasterDefinitions.cs:165-192 (BeforeSave :182-190, AfterSave :191); CatalogRules.cs:28-34,56-62	D-05: names generated with the MD-112 format (not the creation-time format); survey-4 auto-link kept; triple uniqueness MD-123; returns id
+masterB	BE_Product_Insert	LOGIC	PORTED_CHANGED	MasterDefinitions.cs:165-192; CatalogRules.cs:28-34,56-62	same as API_Insert; AddBrand inline product grid (MD-104/105) replaced by separate product form
+masterB	BE_Product_Update	LOGIC	PORTED_CHANGED	MasterDefinitions.cs:177-190 (MD-125 fix comment :181)	Ar-name uniqueness replaced by (brand,pack,category) uniqueness; names regenerated; isActive/remarks preserved (D-06)
+masterB	BE_Product_UpdateNames	LOGIC	PORTED_CHANGED	CatalogRules.cs:19-34; hooks MasterDefinitions.cs:140,163,211,219,231	D-05: same MD-112 formula, applied only to affected products
+users_surveys	BE_Questions_Delete	CRUD	PORTED_CHANGED	SurveyContentService.cs:334-359 (MD-259/260)	Hard delete with FK cascades; now pre-checks dependants/answers and refuses system questions (legacy hid the button only).
+users_surveys	BE_Questions_DeleteReport	LOGIC	PORTED_CHANGED	SurveyContentService.cs:347-357; 02-admin-master-data.md:548 (D-21/MD-261)	Deletes only this question's own default, non-system reports used by no other question; global orphan-report sweep intentionally dropped.
+users_surveys	BE_Questions_Update	CRUD	PORTED_CHANGED	SurveyContentService.cs:269-324; architecture.md:186 (D-22/MD-257)	isAppRecord/isVisitLog preserved instead of reset to 0; type locked (MD-256).
+mobile_portal_exec	BE_Reports_Delete	CRUD	PORTED_CHANGED	ReportDefinitionService.cs:169-182; wave-1 §4 #10,#11	Only types 7/8; refused when used by report sets (legacy cascaded).
+mobile_portal_exec	BE_Reports_SelectAll	LOOKUP	PORTED_CHANGED	CampaignService.cs:245-248	Reports of survey ORDER BY reportId DESC; now active only (D-34).
+mobile_portal_exec	BE_Reports_SelectDefaultbyQuestion	LOOKUP	PORTED_CHANGED	SurveyContentService.cs:303-306,349	isDefault report of question; creates one when missing instead of crashing (D-28/MD-258).
+planning	BE_Schedule_Insert	LOGIC	PORTED_CHANGED	VisitPlanningService.cs:271-284; MasterDefinitions.cs:271-281; 03 §6 D-10/D-13	Inactive month refused explicitly; admin add now errors on duplicate and past month instead of silent get-or-create
+masterB	BE_Segment_Insert	LOGIC	PORTED_CHANGED	MasterDefinitions.cs:107-117 (storedInCoolers :110-111)	D-03: storedInCoolers editable, default true
+masterB	BE_Segment_Update	LOGIC	PORTED_CHANGED	MasterEntity.cs:220-293 (save; unique 267-281); MasterDefinitions.cs:107-117	D-03: storedInCoolers persisted as edited (legacy page hard-coded true)
+users_surveys	BE_Survey_SelectAll	CRUD	PORTED_CHANGED	SurveyContentService.cs:20,182-184 (MD-252, D-24)	Explicit survey ids {1,3,4} instead of surveyId != 2; bound by id, not index.
+planning	BE_Visit_Assign	CRUD	PORTED_CHANGED	VisitPlanningService.cs:135-144 (comment PLN-100)	Completed visits are skipped (new rule, code comment)
+planning	BE_Visit_Delete	LOGIC	PORTED_CHANGED	VisitPlanningService.cs:315-333; :119-133; 03 §6 D-12	Hard vs soft decided by existing answers; completed visits blocked everywhere; renumbering kept
+planning	BE_periods_Delete	LOGIC	PORTED_CHANGED	CampaignService.cs:540-548; 03 §6 D-08	Blocked when executions use the period instead of silently deleting them
+planning	BE_periods_Insert	LOGIC	PORTED_CHANGED	CampaignService.cs:513-538 (:525 overlap); 03 §6 D-06/D-07	Full interval overlap; inclusive end date; isPublished=true,isActive=true
+planning	BE_periods_Update	LOGIC	PORTED_CHANGED	CampaignService.cs:513-538 (PeriodId != periodId :525); 03 §6 D-07	
+planning	BE_reportSets_Insert	LOGIC	PORTED_CHANGED	CampaignService.cs:283-352 (:293-295 PLN-051, :300-303 PLN-042); 03 §6 D-04	Missing (survey,report) mapping -> validation error instead of silent no-insert; EN name sanitized (PLN-043)
+planning	BE_reportSets_Update	LOGIC	PORTED_CHANGED	CampaignService.cs:283-352; 03 §6 D-04	Missing mapping -> validation error instead of NULL surveyReportId
+mobile_portal_exec	CWS_Manufacturer_Coolers_Pivot	REPORT	PORTED_CHANGED	ClientPortal/DashboardPivotEngine.cs:92-93,122-129,148,174; fixes listed :21-23; ClientDashboardParityTests.cs:91-101	Q53, doors vs answerEN, isCoolerAnswer. Fixes D-17 date typo, D-20/D-22. Parity-tested (equal on sandbox data).
+mobile_portal_exec	CWS_Manufacturer_NumVal_Pivot	REPORT	PORTED_CHANGED	DashboardPivotEngine.cs:151-160,178,241-247; :21-23; parity test :103-119	Share %/sum, 0 when total 0, NA when none. Decimal parse (D-24), campaign list works (D-04).
+mobile_portal_exec	CWS_Manufacturer_YesNo_Pivot	REPORT	PORTED_CHANGED	DashboardPivotEngine.cs:96-100,147,175-177,238; :21-23; parity test :103-119	ROUND(yes/outlets,2)*100 or count; numerator limited to completed visits (D-20), no cross-join dup (D-22).
+mobile_portal_exec	CWS_Products_Avilabilty_Pivot	REPORT	PORTED_CHANGED	DashboardPivotEngine.cs:31-90; :21-23; parity test :67-89	-111/-99/city modes (:219-224), category/packUse filters, label EN->AR fallback; TotalShelfs restricted to completed visits (D-20).
+mobile_portal_exec	MOB_Finish_UpdateVisitStatus	LOGIC	PORTED_CHANGED	FieldSurveyService.cs:319-335; header comment :16	Status 3/endTime/end GPS only if not completed = same. Changes: outlet coords not overwritten when GPS missing or 0/0 (D-13); remarks counter dropped, replaced by surveySubmissions idempotency (D-14, MOB-135).
+mobile_portal_exec	MOB_Finish_WriteCoolersSurveys	LOGIC	PORTED_CHANGED	FieldSurveyService.cs:358-374; comment :17	Update keyed on (surveyQuestionId,visitId,coolerNo) instead of overwriting all coolers (D-12 fix).
+mobile_portal_exec	MOB_Login_GetEmployeeDataByUserId	CRUD	PORTED_CHANGED	Infrastructure/Auth/AuthService.cs:152-160,176-180; DependencyInjection.cs:93	employeeId/name by userSecId; now also requires employees.isActive (D-28, MD-222) and JWT claim.
+mobile_portal_exec	MOB_ProdSurv_SelectProductsByBrand	LOOKUP	PORTED_CHANGED	FieldSurveyService.cs:198-215,236-253 (comment :235)	Active products with campaign product question via same product, ORDER BY categoryName, roundedSize. Change: filtered by brand AND segment (MOB-075/D-23 fix).
+mobile_portal_exec	MOB_Visits_StartVisit	LOGIC	PORTED_CHANGED	FieldSurveyService.cs:76-89	startTime/start GPS restamped, status unchanged (MOB-050). Changes: refuses a completed visit; ownership check (MOB-140/D-06).
+mobile_portal_exec	RPT_Districts_GetByDistrictName	LOOKUP	PORTED_CHANGED	OutletImportService.cs:49-50,89-96; architecture.md Excel import table (MD-174)	Optional Region column; ambiguous district name rejected instead of picking any.
+mobile_portal_exec	RPT_Outlet_Insert_Batch	LOGIC	PORTED_CHANGED	OutletImportService.cs:119-152; architecture.md (D-31/MD-175)	Real creationDate timestamp, all valid rows in one transaction, extra validation (grade, email, NameEN).
+mobile_portal_exec	RPT_Outlets_Check_ByOutletNameDistrictId	LOOKUP	PORTED_CHANGED	OutletImportService.cs:52-54,108-110	(name,district) dedupe against DB kept; also rejects duplicates within the file (MD-174).
+planning	AssignVisit	CRUD	SUPERSEDED	03 §5 "AssignVisit duplicate unused"; no caller in legacy app	Duplicate of BE_Visit_Assign; reassign lives in VisitPlanningService.cs:136
+masterA	BE_BrandQuestions_ActivateDeactivate	CRUD	SUPERSEDED	docs/architecture.md:60 (MD-262..264 pages not ported); 02-admin-master-data.md MD-263	Per-object question enablement pages were unlinked and are not ported. Re-activation on campaign link: CampaignService.cs:418-420 (PLN-053). Caller not confirmed (legacy source only in .rar).
+masterA	BE_BrandQuestions_Insert	CRUD	SUPERSEDED	CatalogRules.cs:47-53; CampaignService.cs:418-419; docs/architecture.md:60	brandsQuestions rows are created with isActive=1 by brand auto-link and campaign linking. The unlinked BrandQuestions page is not ported. Caller not confirmed.
+masterA	BE_Brand_SelectAll	CRUD	SUPERSEDED	MasterDataController.cs:28-30 -> MasterEntity.cs:203-216 (brands lookup)	Dropdown SelectAll replaced by the generic lookup. Active-only unless all=true (legacy returned all).
+planning	BE_CampaignsDistricts_SelectRegionsByCityId	LOOKUP	SUPERSEDED	Callers: Executioner.aspx (03 §4 do not port) and WebService.BindRegionbyCampaign (no page uses it)	Execution run uses _CompleteVisits variant
+planning	BE_CampaignsVisits_SelectAll	CRUD	SUPERSEDED	No caller in legacy app (only adapter fill query)	
+masterA	BE_Category_SelectAll	LOOKUP	SUPERSEDED	MasterDataController.cs:28-30 (categories lookup, LookupActiveOnly=false)	Dropdown SelectAll replaced by the generic lookup.
+users_surveys	BE_Choices_SelectAll	CRUD	SUPERSEDED	02-admin-master-data.md:452-455 (no caller in inventory)	No screen needs all choices; per-list reads used instead.
+users_surveys	BE_Choices_SelectbyChoiceId	CRUD	SUPERSEDED	SurveyContentService.cs:42-51,76-118	Per-choice edit page (UpdateChoices) replaced by whole-list edit; choices loaded with the list.
+masterA	BE_Classifications_SelectAll	CRUD	SUPERSEDED	MasterDataController.cs:28-30 (classifications lookup)	Dropdown SelectAll replaced by the generic lookup.
+masterB	BE_CoolerQuestion_Delete	CRUD	SUPERSEDED	05 SP-041 'do not port'; 05-stored-procedure-logic.md §5 (table missing from schema)	coolersQuestions does not exist; cooler questions live in manufacturersQuestions (survey 2), linked on manufacturer create CatalogRules.cs:37-44
+masterB	BE_CoolerQuestion_Insert	CRUD	SUPERSEDED	05 SP-041 'do not port'; 05-stored-procedure-logic.md §5 (table missing from schema)	coolersQuestions does not exist; cooler questions live in manufacturersQuestions (survey 2), linked on manufacturer create CatalogRules.cs:37-44
+masterB	BE_CoolerQuestion_SelectAll	CRUD	SUPERSEDED	05 SP-041 'do not port'; 05-stored-procedure-logic.md §5 (table missing from schema)	coolersQuestions does not exist; cooler questions live in manufacturersQuestions (survey 2), linked on manufacturer create CatalogRules.cs:37-44
+masterB	BE_CoolerQuestion_SelectByID	CRUD	SUPERSEDED	05 SP-041 'do not port'; 05-stored-procedure-logic.md §5 (table missing from schema)	coolersQuestions does not exist; cooler questions live in manufacturersQuestions (survey 2), linked on manufacturer create CatalogRules.cs:37-44
+masterB	BE_CoolerQuestion_Update	LOGIC	SUPERSEDED	05 SP-041 'do not port'; 05-stored-procedure-logic.md §5 (table missing from schema)	coolersQuestions does not exist; cooler questions live in manufacturersQuestions (survey 2), linked on manufacturer create CatalogRules.cs:37-44
+users_surveys	BE_CustomerUser_SelectAll	LOOKUP	SUPERSEDED	02-admin-master-data.md:447-449 (screen inventory lists no caller)	No screen in the inventories uses it; the list is served by ListCustomerUsersAsync (UserAdminService.cs:209) with the same inner joins.
+masterA	BE_District_ReviewVisit	LOOKUP	SUPERSEDED	VisitPlanningService.cs:203-230 (ReviewAsync); 03-planning-campaigns-executions.md:333	VisitReview is ported as a flat paged list on BE_Visit_Review; the doc's page inventory does not list this SP and no district grouping exists. Caller not confirmed.
+masterA	BE_District_SelectAll	CRUD	SUPERSEDED	MasterDataController.cs:28-30 (districts lookup)	Dropdown SelectAll replaced by the generic lookup.
+users_surveys	BE_Employee_SelectAll	CRUD	SUPERSEDED	02-admin-master-data.md:450-451 (no caller in screen inventory); 03/04 inventories	No ported screen needs an unfiltered employee dump; employee lookups are ListEmployeesAsync / SurveyorsAsync.
+masterB	BE_ManufacturerQuestions_Delete	CRUD	SUPERSEDED	architecture.md:60 (unlinked MD-262..264 question pages not ported); 02 §2.19 MD-262..264	only caller is the unlinked ManufacturerQuestions page; auto-link on create ported (CatalogRules.cs:37-44); delete-all handled by FK cascade
+masterB	BE_ManufacturerQuestions_Insert	CRUD	SUPERSEDED	architecture.md:60 (unlinked MD-262..264 question pages not ported); 02 §2.19 MD-262..264	only caller is the unlinked ManufacturerQuestions page; auto-link on create ported (CatalogRules.cs:37-44); delete-all handled by FK cascade
+masterB	BE_ManufacturerQuestions_SelectAll	CRUD	SUPERSEDED	architecture.md:60 (unlinked MD-262..264 question pages not ported); 02 §2.19 MD-262..264	only caller is the unlinked ManufacturerQuestions page; auto-link on create ported (CatalogRules.cs:37-44); delete-all handled by FK cascade
+masterB	BE_ManufacturerQuestions_SelectByManufacturerID	CRUD	SUPERSEDED	architecture.md:60 (unlinked MD-262..264 question pages not ported); 02 §2.19 MD-262..264	only caller is the unlinked ManufacturerQuestions page; auto-link on create ported (CatalogRules.cs:37-44); delete-all handled by FK cascade
+masterB	BE_ManufacturerQuestions_Update	LOGIC	SUPERSEDED	architecture.md:60 (unlinked MD-262..264 question pages not ported); 02 §2.19 MD-262..264	only caller is the unlinked ManufacturerQuestions page; auto-link on create ported (CatalogRules.cs:37-44); delete-all handled by FK cascade
+masterB	BE_OutletSegment_Delete	CRUD	SUPERSEDED	02 §7 Q8 (no UI for outlet segments)	no legacy screen calls it; outlet delete cascades by FK
+masterB	BE_OutletSegment_Search	LOOKUP	SUPERSEDED	02 §3 inventory (no caller); §7 Q8	no screen lists outlet segments
+masterB	BE_OutletSegment_SelectAll	CRUD	SUPERSEDED	02 §3 inventory (no caller)	default TableAdapter command
+masterB	BE_OutletTypeSegment_Update	CRUD	SUPERSEDED	02 §3 (no caller)	default TableAdapter command
+masterB	BE_OutletTypeSegments_SelectAll	CRUD	SUPERSEDED	02 §3 (no caller)	default TableAdapter command
+masterB	BE_OutletType_Delete	CRUD	SUPERSEDED	MasterDefinitions.cs:288-291 (CanDelete=false); 02 §3 (only SelectAll used)	outlet types are read-only seed data
+masterB	BE_OutletType_Insert	CRUD	SUPERSEDED	MasterDefinitions.cs:288-291 (CanCreate=false); 02 §3	no legacy screen; caller-supplied PK
+masterB	BE_OutletType_Update	CRUD	SUPERSEDED	MasterDefinitions.cs:288-291 (CanEdit=false); 02 §3	no legacy screen
+masterB	BE_Outlet_SelectAll	LOOKUP	SUPERSEDED	MasterDefinitions.cs:90 (outlets lookup); 02 MD-173	no ported screen uses it; generic list/lookup replaces it and no longer drops outlets without chain
+masterB	BE_PackSegment_Delete	CRUD	SUPERSEDED	02 MD-130, D-33, §4 ('only used by orphan pages'), §7 Q7	orphan Product/* pages not ported
+masterB	BE_PackSegment_Insert	LOGIC	SUPERSEDED	02 MD-130, D-33, §4	orphan pages only
+masterB	BE_PackSegment_SelectAll	CRUD	SUPERSEDED	02 MD-130, D-33	orphan pages only
+masterB	BE_PackSegment_Update	CRUD	SUPERSEDED	02 MD-130, D-33	orphan pages only
+masterB	BE_PackSizeUnit_Search	LOOKUP	SUPERSEDED	MasterDefinitions.cs:170,206-208; MasterEntity.cs:207 (active packs only)	MD-146 unit cascade replaced by pack dropdown of active packs
+masterB	BE_PackType_Search	LOOKUP	SUPERSEDED	MasterDefinitions.cs:170,206-208; MasterEntity.cs:207	MD-146 type cascade replaced by pack dropdown of active packs
+masterB	BE_Pack_SearchSizes	CRUD	SUPERSEDED	MasterDefinitions.cs:170,206-208 (product picks pack from lookup)	use->type->unit->size cascade replaced by single pack dropdown
+masterB	BE_ProductQuestion_ActivateDeactivate	CRUD	SUPERSEDED	architecture.md:60 (unlinked MD-262..264 question pages not ported); 02 §2.19 MD-262..264	only caller is the unlinked ProductsQuestions page; auto-link on create ported (CatalogRules.cs:56-62)
+masterB	BE_ProductQuestion_Delete	CRUD	SUPERSEDED	architecture.md:60 (unlinked MD-262..264 question pages not ported); 02 §2.19 MD-262..264	only caller is the unlinked ProductsQuestions page; auto-link on create ported (CatalogRules.cs:56-62)
+masterB	BE_ProductQuestion_Insert	CRUD	SUPERSEDED	architecture.md:60 (unlinked MD-262..264 question pages not ported); 02 §2.19 MD-262..264	only caller is the unlinked ProductsQuestions page; auto-link on create ported (CatalogRules.cs:56-62)
+masterB	BE_ProductQuestion_SelectAll	CRUD	SUPERSEDED	architecture.md:60 (unlinked MD-262..264 question pages not ported); 02 §2.19 MD-262..264	only caller is the unlinked ProductsQuestions page; auto-link on create ported (CatalogRules.cs:56-62)
+masterB	BE_ProductQuestion_SelectByProductID	CRUD	SUPERSEDED	architecture.md:60 (unlinked MD-262..264 question pages not ported); 02 §2.19 MD-262..264	only caller is the unlinked ProductsQuestions page; auto-link on create ported (CatalogRules.cs:56-62)
+masterB	BE_ProductQuestion_Update	LOGIC	SUPERSEDED	architecture.md:60 (unlinked MD-262..264 question pages not ported); 02 §2.19 MD-262..264	only caller is the unlinked ProductsQuestions page; auto-link on create ported (CatalogRules.cs:56-62)
+masterB	BE_Product_Search	LOOKUP	SUPERSEDED	architecture.md:60 (unlinked MD-262..264 question pages not ported); 02 §2.19 MD-262..264; 02 MD-129	only caller is the unlinked ProductsQuestions page
+masterB	BE_Product_SearchPacks	LOOKUP	SUPERSEDED	02 §3 (orphan Product/* pages), MD-130, D-33	
+mobile_portal_exec	BE_ReportsQuestion_SelectAll	CRUD	SUPERSEDED	no caller documented in 02-05	Unfiltered SELECT *; report questions read per report in GetAsync.
+mobile_portal_exec	BE_Reports_SelectDistinctbyId	LOOKUP	SUPERSEDED	no caller in docs 03/04; ReportDefinitionService.cs:44-56 returns same data	Only difference: SP returns nothing when report has no survey link; GetAsync returns empty SurveyIds.
+users_surveys	BE_SurveyQuestions_Search	LOOKUP	SUPERSEDED	02-admin-master-data.md:400-402,459 (MD-262..264); architecture.md:60	Only callers are the unlinked Manufacturer/Brand/ProductQuestions pages, deliberately not ported. Survey-2 leak (D-24) not carried over; CatalogRules.cs:39 uses survey 2 only for cooler manufacturers.
+users_surveys	BE_SurveyReports_SelectAll	CRUD	SUPERSEDED	no caller in 02/03/04 screen inventories	Raw table dump; survey-report links are read via navigation (e.g. CampaignService.cs:246, ReportDefinitionService.cs:24,52).
+users_surveys	BE_UserRole_Delete	CRUD	SUPERSEDED	02-admin-master-data.md:512 ("Insert/Update/Delete exist with no UI")	No role-admin screen; roles managed by ASP.NET Core Identity RoleManager if ever needed.
+users_surveys	BE_UserRole_Insert	CRUD	SUPERSEDED	02-admin-master-data.md:512	No UI caller.
+users_surveys	BE_UserRole_SelectByID	CRUD	SUPERSEDED	UserAdminService.cs:380-387 (ResolveRolesAsync)	Role id to name resolution now done in one query before UserManager.AddToRolesAsync.
+users_surveys	BE_UserRole_Update	CRUD	SUPERSEDED	02-admin-master-data.md:512	No UI caller.
+planning	BE_Visit_DeleteDetails	CRUD	SUPERSEDED	No caller in legacy app (adapter Delete never called)	Details removed inside VisitPlanningService.cs:325
+mobile_portal_exec	BE_Visit_SelectAll	CRUD	SUPERSEDED	01-mobile-field-survey.md §4 (not called by mobile); no backend caller documented	Unfiltered SELECT visits.*; default TableAdapter command. Visit lists come from VisitPlanningService/FieldSurveyService.
+planning	BE_Visit_SelectAllDetails	CRUD	SUPERSEDED	No caller in legacy app	
+planning	BE_Visit_SelectDistinct	LOOKUP	SUPERSEDED	No caller in legacy app	
+planning	BE_Visit_Update	CRUD	SUPERSEDED	No caller in legacy app (adapter Update never called)	
+planning	BE_Visit_UpdateDetails	CRUD	SUPERSEDED	No caller in legacy back office; mobile uses its own SPs (FieldSurveyService)	
+mobile_portal_exec	DeleteChoice	CRUD	SUPERSEDED	01 §4: Delete* TableAdapter commands not called by app	Admin choice delete lives in SurveyContentService (MD-248 rules), not this SP.
+mobile_portal_exec	DeleteQuestion	CRUD	SUPERSEDED	01 §4: Delete* not called by app	Question delete in SurveyContentService (MD-260 guard).
+mobile_portal_exec	DeleteVisit	LOGIC	SUPERSEDED	01 §4: Delete* not called by app; logic = BE_Visit_Delete ported in VisitPlanningService.cs:331-332	Mobile never deletes visits; same delete+renumber logic exists in planning (SP-080 = SP-079).
+masterB	DeleteVisitStatus	CRUD	SUPERSEDED	05-stored-procedure-logic.md §5 (table missing from schema)	visitStatus table missing; statuses table used instead
+mobile_portal_exec	InsertVisit	LOGIC	SUPERSEDED	01 §4: Insert* not called by app; logic = BE_Visit_Insert ported in VisitPlanningService.cs:286-292	visitFreqNo=count+1 reproduced in planning NewVisitAsync.
+masterB	InsertVisitStatus	CRUD	SUPERSEDED	05-stored-procedure-logic.md §5 (table missing from schema)	visitStatus table missing
+masterB	ReviewVisit	LOOKUP	SUPERSEDED	05-stored-procedure-logic.md §5 (table missing from schema); architecture.md:61 (BE_Visit_Review ported)	replaced by visit review in VisitPlanningService
+masterB	SearchSurveyIdByQuestionId	LOOKUP	SUPERSEDED	SurveyContentService.cs:207,218 (question detail returns linked surveys)	no caller named in 02 §3; survey membership is returned with the question
+masterB	SearchSurveyQuestions	LOOKUP	SUPERSEDED	architecture.md:60 (unlinked MD-262..264 question pages not ported); 02 §2.19 MD-262..264; 05 §4 surveys	survey+cooler question popup belongs to the unlinked per-object question pages
+mobile_portal_exec	SelectAllQuestions	CRUD	SUPERSEDED	01 §4: SelectAll* not called by app	Default TableAdapter command.
+masterB	SelectAllVisitStatus	CRUD	SUPERSEDED	05-stored-procedure-logic.md §5 (table missing from schema)	visitStatus table missing
+mobile_portal_exec	SelectAllVisits	CRUD	SUPERSEDED	01 §4: not called by app	Default TableAdapter command.
+mobile_portal_exec	SelectQuestionsByBrandID	CRUD	SUPERSEDED	02 §UI table (BrandQuestions page, unlinked MD-263); architecture.md: MD-262..264 not ported	Caller page unlinked in legacy menu and deliberately not ported.
+mobile_portal_exec	SelectSurveyQuestions	LOOKUP	SUPERSEDED	no caller documented in 01-05; survey links handled by SurveyContentService	Unfiltered surveysQuestions+questionText; likely dead TableAdapter command.
+masterB	UpdateBrandQuestions	LOGIC	SUPERSEDED	architecture.md:60 (unlinked MD-262..264 question pages not ported); 02 §2.19 MD-262..264; 05 SP-040	only caller is the unlinked BrandQuestions page; auto-link on brand create ported (CatalogRules.cs:47-53)
+mobile_portal_exec	UpdateVisit	CRUD	SUPERSEDED	01 §4: Update* not called by app	Visit edits go through VisitPlanningService.
+mobile_portal_exec	UpdateVisitStatus	CRUD	SUPERSEDED	sp-classification.tsv:654 BROKEN (table visitStatus not in schema); 01 §4 not called	Cannot run against current schema.
+users_surveys	BE_Employee_SelectAllSupervisors	CRUD	UNSURE	grep "supervisor" in src: only entity/DbContext; 02-admin-master-data.md:352 (MD-211), :577 (open question 11)	No C# implements supervisorId=-1 lookup. MD-211 says "used by other areas" but no caller is named in any inventory, and whether supervisors are needed is an open question.
+planning	BE_PresentationForms_SelectAll	CRUD	UNSURE	CampaignService.cs:274-275	C# filters IsActive && IsReportForm, SP returns all forms; filter undocumented, impact depends on data. Default index-1 selection (PLN-047) is UI
+planning	BE_Status_SelectAll	CRUD	UNSURE	web visit-review.ts:134-137 hardcodes statuses 1/3; no C# status list	Legacy VisitReview listed all statusTypeId=1 statuses from DB; only 1 and 3 are written by code (03 §7 Q8), so may be equivalent
+users_surveys	BE_Survey_SelectbyReportId	LOOKUP	UNSURE	ReportDefinitionService.cs:52; 05-stored-procedure-logic.md:331; no caller in 02/03/04 screen inventories	Closest C# (report detail SurveyIds) does NOT exclude survey 2. Could not identify the legacy caller, so cannot tell whether the survey-2 exclusion matters.

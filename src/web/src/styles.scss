@@ -1,0 +1,75 @@
+@use '@angular/material' as mat;
+
+// ---------------------------------------------------------------------------
+// Retail Audit design system: Material 3, Cairo (Arabic + Latin), light/dark.
+// ---------------------------------------------------------------------------
+html {
+  color-scheme: light;
+  @include mat.theme((
+    color: (primary: mat.$azure-palette, tertiary: mat.$cyan-palette, theme-type: light),
+    typography: (plain-family: 'Cairo Variable', brand-family: 'Cairo Variable'),
+    density: 0,
+  ));
+
+  --ra-radius: 14px;
+  --ra-gap: 16px;
+  --ra-surface: var(--mat-sys-surface-container-lowest);
+  --ra-bg: var(--mat-sys-surface-container-low);
+  --ra-accent-success: #1b8a5a;
+  --ra-accent-warning: #c77700;
+  --ra-accent-danger: #c62828;
+}
+
+html.dark {
+  color-scheme: dark;
+  @include mat.theme((
+    color: (primary: mat.$azure-palette, tertiary: mat.$cyan-palette, theme-type: dark),
+  ));
+}
+
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: 'Cairo Variable', system-ui, sans-serif;
+  background: var(--ra-bg);
+  color: var(--mat-sys-on-surface);
+}
+
+// ---------- layout helpers ----------
+.page { padding: 24px; max-width: 1440px; margin-inline: auto; }
+.page-header {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;
+  h1 { font: var(--mat-sys-headline-small); margin: 0; flex: 1; }
+  .subtitle { font: var(--mat-sys-body-medium); color: var(--mat-sys-on-surface-variant); width: 100%; margin: 0; }
+}
+.card {
+  background: var(--ra-surface);
+  border-radius: var(--ra-radius);
+  border: 1px solid var(--mat-sys-outline-variant);
+  padding: 20px;
+}
+.grid { display: grid; gap: var(--ra-gap); }
+.grid-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.grid-4 { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.form-grid { display: grid; gap: 4px 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.full { grid-column: 1 / -1; }
+.spacer { flex: 1; }
+.muted { color: var(--mat-sys-on-surface-variant); }
+
+.status-chip {
+  display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px;
+  font: var(--mat-sys-label-medium);
+  &.ok { background: color-mix(in srgb, var(--ra-accent-success) 15%, transparent); color: var(--ra-accent-success); }
+  &.warn { background: color-mix(in srgb, var(--ra-accent-warning) 15%, transparent); color: var(--ra-accent-warning); }
+  &.off { background: var(--mat-sys-surface-container-high); color: var(--mat-sys-on-surface-variant); }
+}
+
+// Tables
+table.mat-mdc-table { background: transparent; }
+.table-wrap { overflow: auto; border-radius: var(--ra-radius); }
+
+// Inputs fill the width of their grid cell
+mat-form-field { width: 100%; }
+
+// Arabic text in an LTR layout (and vice versa) keeps its own direction
+[dir='rtl'] .ltr-value { direction: ltr; unicode-bidi: embed; }

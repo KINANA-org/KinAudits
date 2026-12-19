@@ -1,0 +1,654 @@
+name	category	usage	tables_read	tables_written	summary
+AssignVisit	CRUD	backend		visits	Reassign visit: UPDATE visits.employeeId by visitId.
+BE_Brand_ActivateDeactivate	CRUD	backend		brands	Set brands.isActive.
+BE_Brand_Delete	CRUD	backend	brands	brands	Hard delete brand.
+BE_Brand_Insert	LOGIC	backend	brands,surveysQuestions	brands,brandsQuestions	Unique brandName/brandNameEN check (THROW 50000/60000), insert brand, auto-link all surveyId=3 questions into brandsQuestions via cursor, return new id.
+BE_Brand_Search	LOOKUP	backend	brands,manufacturers		brands+manufacturer filtered by name LIKE (AR/EN), manufacturerId/segmentId (-1=all), isActive (default 1).
+BE_Brand_SearchAll	LOOKUP	backend	brands,manufacturers		Same as BE_Brand_Search without isActive filter.
+BE_Brand_SelectAll	CRUD	backend	brands		All brands, no filter/order.
+BE_Brand_SelectByID	LOOKUP	backend	brands,segments		Brand by id + segments.industryId (inner join - brand without segment returns nothing).
+BE_Brand_SelectByManufacturerId	CRUD	backend	brands		Brands by manufacturerId (no isActive filter).
+BE_Brand_Update	LOGIC	backend	brands	brands	Unique name checks excluding self (THROW 50000/60000), update brand, return row, then EXEC BE_Product_UpdateNames (regenerates product names).
+BE_BrandQuestions_ActivateDeactivate	CRUD	backend		brandsQuestions	Set brandsQuestions.isActive for (brandId,questionId).
+BE_BrandQuestions_Insert	CRUD	backend		brandsQuestions	Insert brandsQuestions(brandId,questionId) - isActive param ignored, always 1.
+BE_CalculationMethods_SelectAll	CRUD	backend,ssrs	calculationMethods		All calculationMethods.
+BE_Campaign_ActivateDeactivate	CRUD	backend		campaigns	Set campaigns.isActive.
+BE_Campaign_Delete	CRUD	backend	campaigns	campaigns	Hard delete campaign by id.
+BE_Campaign_Insert	LOGIC	backend	campaigns	campaigns	Unique campaignName/NameEN check (THROW 50000/60000), insert campaign, return inserted row.
+BE_Campaign_isConfigured	CRUD	backend		campaigns	Set campaigns.isConfigured flag.
+BE_Campaign_SelectAll	CRUD	backend	campaigns		All campaigns ORDER BY campaignId DESC.
+BE_Campaign_SelectbyDealId	CRUD	backend	campaigns		Campaigns by dealId (NULL = all) ORDER BY campaignId DESC.
+BE_Campaign_SelectById	LOOKUP	backend	campaigns,deals		Campaign + deal names by id.
+BE_Campaign_SelectbyuserId	LOOKUP	backend	campaigns,customers,customerUsers,deals		Campaigns visible to a customer user (campaign->deal->customer->customerUsers) ORDER BY campaignId DESC.
+BE_Campaign_Update	LOGIC	backend	campaigns	campaigns	Unique name checks excluding self (THROW 50000/60000) then update campaign (dealId/isConfigured not updatable).
+BE_CampaignsBrands_Delete	LOGIC	backend	campaignsBrands,campaignsBrandsQuestions	campaignsBrands,campaignsBrandsQuestions	Delete campaignsBrands; on FK error (CATCH) delete its campaignsBrandsQuestions first then retry (manual cascade).
+BE_CampaignsBrands_Insert	CRUD	backend		campaignsBrands	Insert campaignsBrands; errors (duplicates) silently swallowed by empty CATCH.
+BE_CampaignsBrands_SelectbyCampaignId	LOOKUP	backend	brands,campaignsBrands		campaignsBrands + brands.manufacturerId by campaign.
+BE_CampaignsBrands_SelectbyCampaignIdManufacturerId	LOOKUP	backend,reportsite	brands,campaignsBrands,campaignsProducts,products		campaignsBrands of a manufacturer; surveyId=4 -> only brands having products in campaign; surveyId=3 -> all; other -> no result.
+BE_CampaignsBrands_SelectbyReportSetId	LOOKUP	backend	brands,campaignsBrands,campaignsBrandsQuestions		DISTINCT campaignsBrands having questions in reportSet.
+BE_CampaignsBrandsQuestions_Delete	CRUD	backend	campaignsBrands,campaignsBrandsQuestions	campaignsBrandsQuestions	Delete campaignsBrandsQuestions of a campaign for one reportSetId (subquery on campaignsBrands).
+BE_CampaignsBrandsQuestions_Insert	LOGIC	backend	brandsQuestions,questions,reportsQuestions	brandsQuestions,campaignsBrandsQuestions	Ensure/reactivate brandsQuestions link then insert campaignsBrandsQuestions(campaignBrandId, reportSetId, surveyQuestionId).
+BE_CampaignsBrandsQuestions_SelectAll	UNUSED	UNUSED	CampaignsBrandsQuestions		All campaignsBrandsQuestions.
+BE_CampaignsBrandsQuestions_ValidateCount	LOGIC	backend	brands,brandsQuestions,campaignsBrands,CampaignsBrandsQuestions		Validation: count of OTHER questions already assigned to a campaignBrand (else '0','Brand').
+BE_CampaignsCoolerQuestions_ValidateCount	LOGIC	backend	campaignsManufacturers,campaignsManufacturersQuestions,manufacturers,manufacturersQuestions,surveysQuestions		Validation: count of OTHER cooler questions (surveyId=1,isCoolerQuestion=1) assigned to campaignManufacturer (else '0','Manufacturer').
+BE_CampaignsDistricts_Delete	CRUD	backend	campaignsDistricts	campaignsDistricts	Delete campaignsDistricts row; errors swallowed (FK in use -> silently no-op).
+BE_CampaignsDistricts_Insert	CRUD	backend		campaignsDistricts	Insert campaignsDistricts; errors (duplicates) swallowed.
+BE_CampaignsDistricts_SelectbyCampaignId	LOOKUP	backend	campaignsDistricts,districts		campaignsDistricts + districtName.
+BE_CampaignsDistricts_SelectbyCampaignId_CompleteVisits	LOOKUP	backend	campaignsDistricts,campaignsVisits,districts,visitDetails		campaignsDistricts having completed visits (statusId=3) in date range.
+BE_CampaignsDistricts_SelectbyCampaignIdRegionId	LOOKUP	backend	campaignsDistricts,districts,regions		campaignsDistricts in region; districtNameEN falls back to Arabic name when empty.
+BE_CampaignsDistricts_SelectCities	LOOKUP	backend	campaignsDistricts,cities,districts,regions		DISTINCT cities covered by campaign districts.
+BE_CampaignsDistricts_SelectCities_CompleteVisits	LOOKUP	backend	campaignsDistricts,campaignsVisits,cities,districts,regions,visitDetails		DISTINCT cities of campaign with completed visits (visitDetails.statusId=3, endTime between @start/@end).
+BE_CampaignsDistricts_SelectRegionsByCityId	LOOKUP	backend	campaignsDistricts,cities,districts,regions		DISTINCT regions of a city within campaign districts.
+BE_CampaignsDistricts_SelectRegionsByCityId_CompleteVisits	LOOKUP	backend	campaignsDistricts,campaignsVisits,cities,districts,regions,visitDetails		As above restricted to completed visits (statusId=3) in date range.
+BE_campaignsExportFormats_Delete	CRUD	backend	campaignsExportFormats	campaignsExportFormats	Delete all campaignsExportFormats of campaign.
+BE_campaignsExportFormats_Insert	CRUD	backend		campaignsExportFormats	Insert campaignsExportFormats.
+BE_campaignsExportFormats_SelectAll	CRUD	backend	campaignsExportFormats		campaignsExportFormats of campaign.
+BE_CampaignsManufacturers_Delete	LOGIC	backend	campaignsManufacturers,campaignsManufacturersQuestions	campaignsManufacturers,campaignsManufacturersQuestions	Delete campaignsManufacturers; on FK error delete child campaignsManufacturersQuestions then retry (manual cascade).
+BE_CampaignsManufacturers_Insert	CRUD	backend		campaignsManufacturers	Insert campaignsManufacturers; errors swallowed (idempotent).
+BE_CampaignsManufacturers_SelectbyCampaignId	LOOKUP	backend,reportsite	brands,campaignsBrands,campaignsManufacturers,campaignsProducts,manufacturers,products		campaignsManufacturers by survey: 1=all, 3=only manufacturers with campaign brands, 4=only with campaign products.
+BE_CampaignsManufacturers_SelectbyReportSetId	LOOKUP	backend	campaignsManufacturers,campaignsManufacturersQuestions,manufacturers		DISTINCT campaignsManufacturers having questions in reportSet.
+BE_CampaignsManufacturersQuestions_Delete	CRUD	backend	campaignsManufacturers,campaignsManufacturersQuestions	campaignsManufacturersQuestions	Delete campaignsManufacturersQuestions of a campaign for one reportSetId.
+BE_CampaignsManufacturersQuestions_Insert	LOGIC	backend	manufacturersQuestions,questions,reportsQuestions	campaignsManufacturersQuestions,manufacturersQuestions	Ensure/reactivate manufacturersQuestions link then insert campaignsManufacturersQuestions (insert errors swallowed).
+BE_CampaignsManufacturersQuestions_SelectAll	UNUSED	UNUSED	campaignsManufacturersQuestions		All campaignsManufacturersQuestions.
+BE_CampaignsProducts_Delete	LOGIC	backend	campaignsproducts,campaignsProducts,campaignsproductsQuestions	campaignsProducts,campaignsproductsQuestions	Delete campaignsProducts; on FK error delete child campaignsProductsQuestions then retry (manual cascade).
+BE_CampaignsProducts_Insert	LOGIC	backend	brands,products	campaignsBrands,campaignsProducts	Insert campaignsProducts and auto-insert campaignsBrands for the product's brand (both errors swallowed).
+BE_CampaignsProducts_SelectbyCampaignId	LOOKUP	backend	brands,campaignsProducts,products		campaignsProducts + brandId/manufacturerId.
+BE_CampaignsProducts_SelectbyCampaignIdBrandId	LOOKUP	backend,reportsite	campaignsProducts,packs,products		Campaign products of a brand + names, packUseId, categoryId ORDER BY packTypeId, roundedSize, packUseId.
+BE_CampaignsProducts_SelectbyReportSetId	LOOKUP	backend	campaignsProducts,campaignsProductsQuestions,products		DISTINCT campaignsProducts having questions in reportSet.
+BE_CampaignsProductsQuestions_Insert	LOGIC	backend	productsQuestions,questions,reportsQuestions	campaignsProductsQuestions,productsQuestions	Ensure/reactivate productsQuestions link then insert campaignsProductsQuestions.
+BE_CampaignsProductsQuestions_SelectAll	UNUSED	UNUSED	CampaignsProductsQuestions		All campaignsProductsQuestions.
+BE_CampaignsProductsQuestions_ValidateCount	LOGIC	backend	campaignsProducts,campaignsProductsQuestions,products,productsQuestions		Validation: count of OTHER questions assigned to campaignProduct (else '0','Product').
+BE_CampaignsProuctsQuestions_Delete	CRUD	backend	campaignsProducts,campaignsProductsQuestions	campaignsProductsQuestions	Delete campaignsProductsQuestions of a campaign for one reportSetId.
+BE_CampaignsVisits_Delete	CRUD	backend	campaignsVisits	campaignsVisits	Delete campaignsVisits by (campaignId, visitId).
+BE_CampaignsVisits_Insert	LOGIC	backend	campaignsDistricts,campaignsVisits,outlets,visits	campaignsDistricts,campaignsVisits	Auto-create campaignsDistricts for visit's outlet district if missing; insert campaignsVisits with campaignVisitFreqNo = existing count+1.
+BE_CampaignsVisits_SelectAll	CRUD	backend	campaignsVisits		All campaignsVisits.
+BE_CampaignsVisits_SelectbyVisitId	LOOKUP	backend	campaigns,campaignsVisits		campaignsVisits + campaignName for a visit.
+BE_Category_ActivateDeactivate	CRUD	backend		categories	Set categories.isActive.
+BE_Category_Delete	CRUD	backend	categories	categories	Hard delete category.
+BE_Category_Insert	LOGIC	backend	categories	categories	Unique categoryName/NameEN (THROW 50000/60000), insert (parentCategoryId/segmentId ignored), return row.
+BE_Category_Search	LOOKUP	backend	categories,classifications,industries,segments		categories+classification+segment+industry; -1=all filters, name LIKE AR/EN, isActive default 1.
+BE_Category_SearchAll	LOOKUP	backend	categories,classifications,industries,segments		As Category_Search without isActive filter.
+BE_Category_SearchBybrand	LOOKUP	backend,reportsite	categories,classifications,industries,products,segments		DISTINCT categories of products of a brand (+hierarchy).
+BE_Category_SearchBySegment	LOOKUP	backend	categories,classifications,industries,segments		As Category_Search; classificationId NULL = all (not -1); no isActive filter.
+BE_Category_SelectAll	LOOKUP	backend	categories,classifications,industries,segments		All categories + segment + classification (inner joins drop orphans).
+BE_Category_SelectByCampaignId	LOOKUP	backend	campaigns,campaignsProducts,categories,classifications,industries,products,segments		DISTINCT categories of campaign products.
+BE_Category_SelectByCampaignUser	LOOKUP	backend	campaigns,campaignsProducts,categories,classifications,customers,customerUsers,deals,industries,products,segments		DISTINCT categories of campaign products filtered by campaign (NULL=all) and customerUser (NULL=all).
+BE_Category_SelectByID	LOOKUP	backend	categories,classifications,industries,segments		Category + hierarchy by id.
+BE_Category_Update	LOGIC	backend	categories	categories	Unique name checks excluding self, update category, then EXEC BE_Product_UpdateNames.
+BE_Chain_ActivateDeactivate	CRUD	backend		chains	Set chains.isActive.
+BE_Chain_Delete	CRUD	backend	chains	chains	Hard delete chain.
+BE_Chain_Insert	LOGIC	backend	chains	chains	Unique chainName/NameEN (THROW 50000/60000), insert, return row.
+BE_Chain_Search	CRUD	backend	chains		chains LIKE AR/EN name, excludes chainId=-1, isActive filter (default 1).
+BE_Chain_SearchAll	CRUD	backend	chains		chains LIKE name, excludes chainId=-1.
+BE_Chain_SelectAll	CRUD	backend	chains		All chains (includes -1 placeholder).
+BE_Chain_SelectbyExecution	LOOKUP	backend	campaigns,campaignsVisits,chains,executions,outlets,visitDetails,visits		DISTINCT chains of outlets with completed visits (statusId=3, endTime in range) in an execution's campaign.
+BE_Chain_SelectByID	CRUD	backend	chains		Chain by id.
+BE_Chain_Update	LOGIC	backend	chains	chains	Unique name checks excluding self, update chain, return row.
+BE_Chains_GetById	LOOKUP	backend	chains		Chain by id; pseudo ids -88 'Modern Trade Chains' and -77 'Outlets (chains are not included)' returned as virtual rows.
+BE_ChoiceList_ActivateDeactivate	CRUD	backend		choiceLists	Set choiceLists.isActive.
+BE_ChoiceList_Delete	CRUD	backend	choiceLists	choiceLists	Hard delete choiceList.
+BE_ChoiceList_Insert	CRUD	backend	choiceLists	choiceLists	Insert choiceList with isAppRecord=0,isActive=1; return row.
+BE_ChoiceList_Search	CRUD	backend	choiceLists		choiceLists LIKE AR/EN + isActive ORDER BY choiceListId DESC.
+BE_ChoiceList_SearchAll	CRUD	backend	choiceLists		choiceLists LIKE AR/EN ORDER BY id DESC.
+BE_ChoiceList_SelectAll	CRUD	backend	choiceLists		All choiceLists ORDER BY id DESC.
+BE_ChoiceList_SelectbyId	CRUD	backend	choiceLists		choiceList by id.
+BE_ChoiceList_Update	CRUD	backend	choiceLists	choiceLists	Update choiceList, return row.
+BE_Choices_Delete	CRUD	backend	choices	choices	Hard delete choice.
+BE_Choices_Insert	CRUD	backend		choices	Insert choice (text AR/EN, order, value, listId).
+BE_Choices_ReOrder	CRUD	backend		choices	Set choices.choiceOrder for one choice (no shifting of siblings).
+BE_Choices_SelectAll	CRUD	backend	choices		All choices.
+BE_Choices_SelectbyChoiceId	CRUD	backend	choices		Choice by id.
+BE_Choices_SelectbyChoiceListId	CRUD	backend	choices		Choices of a list ORDER BY choiceOrder ASC.
+BE_Choices_SelectbyReportId	LOOKUP	backend	choiceLists,choices,questions,reportsQuestions		DISTINCT choices of the choiceList used by the MAX(questionId) of the report's reportsQuestions.
+BE_Choices_Update	CRUD	backend	choices	choices	Update choice text/order/value, return row.
+BE_City_ActivateDeactivate	CRUD	backend		cities	Set cities.isActive.
+BE_City_Delete	CRUD	backend	cities	cities	Hard delete city.
+BE_City_Insert	LOGIC	backend	cities	cities	Unique cityName/NameEN (THROW 50000/60000), insert, return row.
+BE_City_Search	CRUD	backend	Cities		cities LIKE AR/EN, isActive filter (default 1).
+BE_City_SearchAll	CRUD	backend	Cities		cities LIKE AR/EN.
+BE_City_SelectAll	CRUD	backend	cities		All cities.
+BE_city_SelectByCampaignUser	LOOKUP	backend	campaigns,campaignsDistricts,cities,customers,customerUsers,deals,districts,regions		DISTINCT cities of campaign districts filtered by campaign (NULL=all) and customer user (NULL=all).
+BE_City_SelectByID	CRUD	backend	cities		City by id.
+BE_City_Update	LOGIC	backend	cities	cities	Unique name checks excluding self, update, return row.
+BE_Classifications_ActivateDeactivate	CRUD	backend		classifications	Set classifications.isActive.
+BE_Classifications_Delete	CRUD	backend		classifications	Hard delete classification.
+BE_Classifications_Insert	LOGIC	backend	classifications	classifications	Unique classificationName/NameEN (THROW 50000/60000), insert, return row.
+BE_Classifications_Search	CRUD	backend	classifications		classifications LIKE AR/EN (NULL=all), segmentId (NULL=all), isActive.
+BE_Classifications_SearchAll	CRUD	backend	classifications		classifications LIKE AR/EN, segmentId (NULL=all).
+BE_Classifications_SearchBySegment	CRUD	backend	classifications		Active classifications (isActive=1) of a segment.
+BE_Classifications_SelectAll	CRUD	backend	classifications		All classifications.
+BE_Classifications_SelectbyId	LOOKUP	backend	classifications,segments		Classification + segments.industryId.
+BE_Classifications_Update	LOGIC	backend	classifications	classifications	Unique name checks excluding self, update, return row.
+BE_CommaSeparated_GetAllBrandManufactureNames	LOGIC	backend	brands,manufacturers		Build display string 'Manufacturer-Brand , ...' from two CSV id lists (positional pairing, -99/'' brand => manufacturer only).
+BE_CommaSeparated_ReportInstanceBrands	LOOKUP	backend	brands,campaignsBrands,campaignsBrandsQuestions,executionReportsInstances,reportSets		CSV of DISTINCT brandIds/brandNameEN for a report instance (via reportSet->campaignsBrandsQuestions); trailing separators kept.
+BE_CommaSeparated_ReportInstanceManufacturers	LOOKUP	backend	campaignsManufacturers,campaignsManufacturersQuestions,executionReportsInstances,manufacturers,reportSets		CSV of manufacturerIds/names for a report instance (via campaignsManufacturersQuestions).
+BE_CommaSeparated_ReportInstanceProducts	LOOKUP	backend	campaignsProducts,campaignsProductsQuestions,executionReportsInstances,products,reportSets		CSV of productIds/names for a report instance (via campaignsProductsQuestions).
+BE_CommaSeparated_ReportInstanceProductsBrands	LOOKUP	backend	brands,campaignsProducts,campaignsProductsQuestions,executionReportsInstances,products,reportSets		CSV of brands of products in a report instance.
+BE_CommaSeparated_ReportInstanceProductsManufacturers	LOOKUP	backend	brands,campaignsProducts,campaignsProductsQuestions,executionReportsInstances,manufacturers,products,reportSets		CSV of manufacturers of products in a report instance.
+BE_CommaSeparated_ReportInstanceQuestionIds	LOOKUP	backend	executionReportsInstances,reports,reportSets,reportsQuestions,surveysReports		CSV of questionIds of the report behind a report instance; Names always ''.
+BE_CoolerQuestion_Delete	CRUD	backend	coolersquestions	coolersquestions	Hard delete coolersQuestions row. BROKEN: references table(s) not in schema: coolersquestions.
+BE_CoolerQuestion_Insert	CRUD	backend	coolersquestions	coolersquestions	Insert coolersQuestions, return row. BROKEN: references table(s) not in schema: coolersquestions.
+BE_CoolerQuestion_SelectAll	CRUD	backend	coolersquestions		All coolersQuestions. BROKEN: references table(s) not in schema: coolersquestions.
+BE_CoolerQuestion_SelectByID	CRUD	backend	coolersquestions		coolersQuestions by manufacturerId (despite name). BROKEN: references table(s) not in schema: coolersquestions.
+BE_CoolerQuestion_Update	LOGIC	backend	coolersquestions	coolersquestions	Upsert coolersQuestions(manufacturerId,questionId): update isActive if exists else insert. BROKEN: references table(s) not in schema: coolersquestions.
+BE_Counters_Execution	UNUSED	UNUSED	campaigns,executions,reportSets		Count reportSets and distinct presentation forms of an execution's campaign.
+BE_Counters_ExecutionLocations	LOOKUP	backend	campaignsDistricts,campaignsVisits,cities,districts,executions,regions,visitDetails		Counts of distinct cities/regions/districts with completed visits (statusId=3, endTime BETWEEN) for an execution.
+BE_Counters_ExecutionOutlets	LOOKUP	backend	campaigns,campaignsVisits,executions,visitDetails,visits		Count distinct outlets with completed visits (statusId=3) in range for an execution.
+BE_Customer_ActivateDeactivate	CRUD	backend		customers	Set customers.isActive.
+BE_Customer_Delete	CRUD	backend	customers	customers	Hard delete customer.
+BE_Customer_Insert	CRUD	backend	customers	customers	Insert customer, return row (no id column returned; ISNULL->'' on optional fields).
+BE_Customer_Search	CRUD	backend	customers		customers LIKE name AR/EN/contactPerson + isActive.
+BE_Customer_SearchAll	CRUD	backend	customers		customers LIKE name AR/EN/contactPerson.
+BE_Customer_SelectAll	CRUD	backend	customers		All customers (ISNULL->'' on optional fields).
+BE_Customer_SelectById	CRUD	backend	customers		Customer by id.
+BE_Customer_Update	CRUD	backend	customers	customers	Update customer, return row.
+BE_CustomerUser_ActivateDeactivate	CRUD	backend		customerUsers	Set customerUsers.isActive.
+BE_CustomerUser_Delete	CRUD	backend	customerUsers	customerUsers	Hard delete customerUser.
+BE_CustomerUser_Insert	CRUD	backend	customerUsers	customerUsers	Insert customerUser; BUG: returns row WHERE customerId = SCOPE_IDENTITY() (wrong column).
+BE_CustomerUser_Search	LOOKUP	backend	AspNetUsers,customers,customerUsers		customerUsers+customers+AspNetUsers; LIKE on customerName/fullName; customerId NULL=all; isActive.
+BE_CustomerUser_SearchAll	LOOKUP	backend	AspNetUsers,customers,customerUsers		As Search without isActive.
+BE_CustomerUser_SelectAll	LOOKUP	backend	AspNetUsers,customers,customerUsers		All customer users + customer + login name (inner join AspNetUsers).
+BE_CustomerUser_SelectbyId	LOOKUP	backend	AspNetUsers,customers,customerUsers		Customer user by id + customer + login.
+BE_CustomerUser_SelectbyUserId	LOOKUP	backend	AspNetUsers,customers,customerUsers		Customer user by AspNet userSecId; returns customerNameEN as customerName.
+BE_CustomerUser_Update	CRUD	backend	customerUsers	customerUsers	Update customerUser (userSecId not changed), return row.
+BE_Deal_ActivateDeactivate	CRUD	backend		deals	Set deals.isActive.
+BE_Deal_Delete	CRUD	backend	deals	deals	Hard delete deal.
+BE_Deal_Insert	LOGIC	backend	deals	deals	Unique dealName/NameEN PER CUSTOMER (THROW 50000/60000), insert, return row (no dealId).
+BE_Deal_Search	LOOKUP	backend	customers,deals		deals+customerName LIKE dealName AR/EN/customerName; customerId NULL=all; isActive; ORDER BY dealId DESC.
+BE_Deal_SearchAll	LOOKUP	backend	customers,deals		As Search without isActive; ORDER BY dealId DESC.
+BE_Deal_SelectAll	LOOKUP	backend	customers,deals		All deals + customerName ORDER BY dealId DESC.
+BE_Deal_SelectByCustomerId	LOOKUP	backend	customers,deals		Deals of a customer ORDER BY dealId DESC.
+BE_Deal_SelectById	LOOKUP	backend	customers,deals		Deal by id + customerName.
+BE_Deal_SelectByUserId	LOOKUP	backend	customers,customerUsers,deals		Deals of a customer user's customer; BUG: @userId declared varchar (length 1).
+BE_Deal_Update	LOGIC	backend	deals	deals	Unique name checks GLOBAL excluding self (inconsistent with insert which is per customer), update, return row.
+BE_District_ActivateDeactivate	CRUD	backend		districts	Set districts.isActive.
+BE_District_Delete	CRUD	backend	districts	districts	Hard delete district.
+BE_District_Insert	LOGIC	backend	districts	districts	Unique districtName/NameEN globally (THROW 50000/60000), insert, return row.
+BE_District_ReviewVisit	LOOKUP	backend	chains,cities,districts,employees,outlets,outletTypes,regions,visitDetails,visits		DISTINCT districts having active visits matching filters (-1=all; date range with NULL open ends; outlet name LIKE).
+BE_District_Search	LOOKUP	backend	cities,districts,regions		districts+region+city; regionId -1=all; LIKE AR/EN; isActive default 1.
+BE_District_SearchAll	LOOKUP	backend	cities,districts,regions		As Search without isActive.
+BE_District_SearchOutlet	LOOKUP	backend	cities,districts,outlets,regions		DISTINCT districts having active outlets (isActive=1) matching filters (-1=all).
+BE_District_SearchVisit	LOOKUP	backend	districts,outlets,visits		DISTINCT districts with active visits for employee/schedule (-1=all).
+BE_District_SelectAll	CRUD	backend	districts		All districts.
+BE_District_SelectByID	LOOKUP	backend	cities,districts,regions		District + cityId.
+BE_District_SelectByRegionID	LOOKUP	backend	cities,districts,regions		Districts of region + cityId (no isActive filter).
+BE_District_Update	LOGIC	backend	districts	districts	Unique name checks excluding self, update, return row.
+BE_Employee_ActivateDeactivate	CRUD	backend		employees	Set employees.isActive.
+BE_Employee_Delete	CRUD	backend	employees	employees	Hard delete employee.
+BE_Employee_Insert	CRUD	backend		employees	Insert employee (userId -> userSecId).
+BE_Employee_Search	LOOKUP	backend	AspNetRoles,AspNetUserRoles,AspNetUsers,employees		employees + AspNet role + username; name LIKE, RoleId NULL=all, isActive default 1 (employee with N roles returned N times).
+BE_Employee_SearchAll	LOOKUP	backend	AspNetRoles,AspNetUserRoles,AspNetUsers,employees		As Employee_Search without isActive filter.
+BE_Employee_SearchAllNoRoles	LOOKUP	backend	AspNetUsers,employees		employees + UserName, name LIKE (no role join, no isActive).
+BE_Employee_SearchByRole	LOOKUP	backend	AspNetUserRoles,employees		employees+role filtered by isActive; BUG: tests AspNetUserRoles.RoleId=-1 instead of @Role=-1, and @Role is bigint vs nvarchar RoleId.
+BE_Employee_SearchNoRoles	LOOKUP	backend	AspNetUsers,employees		employees + UserName, name LIKE, isActive default 1.
+BE_Employee_SelectAll	CRUD	backend	employees		All employees (supervisorId NULL -> 0 via ISNULL(...,'')).
+BE_Employee_SelectAllSupervisors	CRUD	backend	employees		Employees WHERE supervisorId = -1 (convention: -1 = is a top-level supervisor).
+BE_Employee_SelectByID	LOOKUP	backend	AspNetUsers,employees		Employee + UserName by id.
+BE_Employee_SelectByUserId	LOOKUP	backend,reportsite	AspNetUsers,employees		Employee + UserName by AspNet user id (userSecId).
+BE_Employee_Update	CRUD	backend	employees	employees	Update employee, return row.
+BE_Execution_Delete	LOGIC	backend	executionReportsInstances	executionReportsInstances,executions	Manual cascade: delete executionReportsInstances then execution (executionReportsParameters NOT deleted).
+BE_Execution_Insert	CRUD	backend		executions	Insert execution (all columns from params).
+BE_Execution_Search	LOOKUP	backend	campaigns,executions,monthes,periods,schedules		Executions + campaign/period/schedule names; dealId/campaignId/statusId NULL=all; @date matches month+year of start OR end time; ORDER BY executionEndTime DESC.
+BE_Execution_SelectAll	LOOKUP	backend	campaigns,executions,monthes,periods,schedules		All executions + names ('Month-Year' schedule labels) ORDER BY executionEndTime DESC.
+BE_Execution_SelectAllStatus	CRUD	backend	statuses		statuses WHERE statusTypeId=2 (execution statuses).
+BE_Execution_SelectbyId	LOOKUP	backend	campaigns,executions,statuses		Execution + campaign + status name.
+BE_Execution_SelectbyUserId	LOOKUP	backend	campaigns,customers,customerUsers,deals,executions,statuses		Executions visible to customer user ORDER BY executionEndTime DESC; BUG: @userId nvarchar (length 1).
+BE_Execution_SelectDetailsById	LOOKUP	backend	campaigns,statuses,v_ExecutionDetails		v_ExecutionDetails row + campaign + status name.
+BE_Execution_Update	CRUD	backend		executions	Update all execution columns.
+BE_Execution_UpdateStatus	LOGIC	backend		executions	Status transition: set statusId and executionEndTime=GETDATE(); if 22 also executionStartTime=GETDATE(); if 23 endTime=GETDATE().
+BE_ExecutionReportInstances_Delete	CRUD	backend	executionReportsInstances	executionReportsInstances	Delete all executionReportsInstances of an execution.
+BE_ExecutionReportInstances_getHeaderData	LOOKUP	backend	executionReportsParameters		Pivot executionReportsParameters by magic parameterIds (37 ReportName,55 Segment,38 Product,42 ServeType,45 Brand,47/48 From/To schedule,57 Manufacturer,61 OutletType,62 Chain) into one header row.
+BE_ExecutionReportInstances_Insert	CRUD	backend		executionReportsInstances	Insert executionReportsInstances row.
+BE_ExecutionReportInstances_InsertPath	CRUD	backend		executionReportsInstances	Set reportInstancePath of a report instance.
+BE_ExecutionReportInstances_Search	LOGIC	backend	BE_ReportRunningParameters,campaigns,campaignsVisits,cities,districts,executionReportsInstances,outlets,regions,reportSets,surveysReports,visitDetails,visits		Search generated report instances of an execution with location/chain(-88/-77)/outletType filters, running-parameter filters (24 industry,25 segment,22 category,51 packUse), exportFormatId=1, completed visits in range.
+BE_ExecutionReportInstances_SelectAll	LOOKUP	backend	executionReportsInstances,reportSets		Report instances of execution + reportSetNameEN.
+BE_ExecutionReportInstances_SelectbyId	LOOKUP	backend	executionReportsInstances,reportSets		Report instance + reportSetNameEN.
+BE_ExecutionReportsParameters_Insert	CRUD	backend		executionReportsParameters	Insert executionReportsParameters row.
+BE_ExecutionReportsParameters_SelectAll	LOOKUP	backend	executionReportsParameters,parameters		Parameters of report instance + parameterKey.
+BE_ExportFormats_SelectAll	CRUD	backend	exportFormats		All exportFormats.
+BE_ExportFormats_SelectByExecution	LOOKUP	backend	executionReportsInstances,exportFormats		DISTINCT export formats used by an execution's report instances.
+BE_Industry_ActivateDeactivate	CRUD	backend		industries	Set industries.isActive.
+BE_Industry_Delete	CRUD	backend	industries	industries	Hard delete industry.
+BE_Industry_Insert	LOGIC	backend	industries	industries	Unique industryName/NameEN (THROW 50000/60000), insert, return row.
+BE_Industry_Search	CRUD	backend	industries		industries LIKE AR/EN + isActive (default 1).
+BE_Industry_SearchAll	CRUD	backend	industries		industries LIKE AR/EN.
+BE_Industry_SelectAll	CRUD	backend	industries		All industries.
+BE_Industry_SelectByCampaignId	LOOKUP	backend	Brands,campaigns,campaignsProducts,industries,manufacturers,products,segments		DISTINCT industries of campaign products (via brand.segment).
+BE_Industry_SelectByID	CRUD	backend	industries		Industry by id.
+BE_Industry_Update	LOGIC	backend	industries	industries	Unique name checks excluding self, update (no row returned).
+BE_IntervalType_SelectAll	CRUD	backend	intervalTypes		All intervalTypes.
+BE_Manufacturer_ActivateDeactivate	CRUD	backend		manufacturers	Set manufacturers.isActive.
+BE_Manufacturer_Delete	CRUD	backend	manufacturers	manufacturers	Hard delete manufacturer.
+BE_Manufacturer_Insert	LOGIC	backend	manufacturers,surveysQuestions	manufacturers,manufacturersQuestions	Unique name check; insert manufacturer; auto-link surveyId=1 questions, plus surveyId=2 (cooler) questions if isProvideCoolers=1; all errors swallowed by empty CATCH.
+BE_Manufacturer_Search	CRUD	backend	manufacturers		manufacturers LIKE AR/EN + isActive (default 1).
+BE_Manufacturer_SearchAll	CRUD	backend	manufacturers		manufacturers LIKE AR/EN.
+BE_Manufacturer_SelectAll	CRUD	backend	manufacturers		All manufacturers.
+BE_Manufacturer_SelectByCampaignId	UNUSED	UNUSED	Brands,campaigns,campaignsProducts,industries,manufacturers,products,segments		BUG: returns industries (copy of Industry_SelectByCampaignId).
+BE_Manufacturer_SelectByID	CRUD	backend	manufacturers		Manufacturer by id.
+BE_Manufacturer_Update	LOGIC	backend	manufacturers	manufacturers	Unique name checks excluding self, update, return row (no question re-linking when isProvideCoolers changes).
+BE_ManufacturerQuestions_Delete	CRUD	backend	manufacturersQuestions	manufacturersQuestions	Delete ALL manufacturersQuestions of a manufacturer.
+BE_ManufacturerQuestions_Insert	CRUD	backend		manufacturersQuestions	Insert manufacturersQuestions(manufacturerId,questionId).
+BE_ManufacturerQuestions_SelectAll	CRUD	backend	manufacturersQuestions		All manufacturersQuestions.
+BE_ManufacturerQuestions_SelectByManufacturerID	CRUD	backend	manufacturersQuestions		manufacturersQuestions of a manufacturer.
+BE_ManufacturerQuestions_Update	LOGIC	backend	manufacturersQuestions	manufacturersQuestions	Upsert manufacturersQuestions(manufacturerId,questionId).isActive (insert if missing).
+BE_Outlet_ActivateDeactivate	CRUD	backend		outlets	Set outlets.isActive.
+BE_Outlet_Delete	CRUD	backend	outlets	outlets	Hard delete outlet.
+BE_Outlet_Insert	LOGIC	backend	outlets	outlets	Unique outletName/NameEN WITHIN DISTRICT (THROW 50000/60000), insert, OUTPUT new id (coord_X->coord_Lat, coord_Y->coord_Long).
+BE_Outlet_Search	LOOKUP	backend	chains,cities,districts,outlets,outletTypes,regions		Outlets + location names; -1=all filters but chainId tested with IS NULL (default -1 filters chainId=-1); creationDate range (NULL open); isActive; @RecordCount OUTPUT never set.
+BE_Outlet_SearchAll	LOOKUP	backend	chains,cities,districts,outlets,outletTypes,regions		As Outlet_Search without isActive.
+BE_Outlet_SearchVisit	LOOKUP	backend	chains,cities,districts,outlets,outletTypes,regions,visits		Outlets with hasVisit label (assigned/not assigned for @schedualID) and filters (-1=all, chainId NULL=all).
+BE_Outlet_SelectAll	LOOKUP	backend	chains,outlets,outletTypes		Outlets + chainName + outletTypeName (inner join chains - outlets without chain excluded).
+BE_Outlet_SelectbyExecution	LOOKUP	backend	campaigns,campaignsVisits,executions,outlets,visitDetails,visits		DISTINCT outlets with completed visits (statusId=3) in range for an execution.
+BE_Outlet_SelectByID	LOOKUP	backend,mobile	cities,districts,outlets,regions		Outlet + city/region/district.
+BE_Outlet_Update	LOGIC	backend	outlets	outlets	Unique outlet name within district excluding self (THROW 50000/60000), update.
+BE_OutletSegment_Delete	CRUD	backend	outletsSegments	outletsSegments	Delete outletsSegments (outletId,segmentId).
+BE_OutletSegment_Insert	LOGIC	backend	outletsSegments	outletsSegments	Insert outletsSegments; OUTPUT -1 on success, existing outletId when duplicate (error caught) - duplicate signalling.
+BE_OutletSegment_Search	LOOKUP	backend	industries,outletsSegments,segments		outletsSegments + segment/industry names; outletId -1=all.
+BE_OutletSegment_SelectAll	CRUD	backend	outletsSegments		All outletsSegments.
+BE_OutletSegment_Update	UNUSED	UNUSED	outletsSegments	outletsSegments	Update outletsSegments composite key.
+BE_OutletType_Delete	CRUD	backend	outletTypes	outletTypes	Hard delete outletType.
+BE_OutletType_Insert	CRUD	backend	outletTypes	outletTypes	Insert outletType with caller-supplied outletTypeId (no identity), return row.
+BE_OutletType_SelectAll	CRUD	backend	outletTypes		All outletTypes.
+BE_OutletType_SelectbyExecution	LOOKUP	backend	campaigns,campaignsVisits,executions,outlets,outletTypes,visitDetails,visits		DISTINCT outlet types with completed visits (statusId=3) in range for an execution.
+BE_OutletType_Update	CRUD	backend	outletTypes	outletTypes	Update outletType (incl. PK change), return row.
+BE_OutletTypeSegment_Delete	CRUD	backend	outletTypesSegments	outletTypesSegments	Delete outletTypesSegments row.
+BE_OutletTypeSegment_Insert	LOGIC	backend	outletTypesSegments	outletTypesSegments	Insert outletTypesSegments; OUTPUT -1 on success, existing outletTypeId when duplicate.
+BE_OutletTypeSegment_Update	CRUD	backend	outletTypesSegments	outletTypesSegments	Update outletTypesSegments composite key, return row.
+BE_OutletTypeSegments_Search	LOOKUP	backend	industries,outletTypesSegments,segments		outletTypesSegments + segment/industry names; outletType -1=all.
+BE_OutletTypeSegments_SelectAll	CRUD	backend	outletTypesSegments		All outletTypesSegments.
+BE_Pack_ActivateDeactivate	CRUD	backend		packs	Set packs.isActive.
+BE_Pack_Delete	CRUD	backend	packs	packs	Hard delete pack.
+BE_Pack_Insert	CRUD	backend		packs	Insert pack (OUTPUT Inserted.packId result set + OUTPUT param); on any error OUTPUT -1.
+BE_Pack_Search	LOOKUP	backend	packs,packSizeUnits,packTypes,packUses		packs + unit/type/use names; -1=all filters; isActive default 1; ORDER BY sizeUnitId, packTypeId.
+BE_Pack_SearchAll	LOOKUP	backend	packs,packSizeUnits,packTypes,packUses		As Pack_Search without isActive; ORDER BY sizeUnitId, packTypeId.
+BE_Pack_SearchSizes	CRUD	backend	packs		DISTINCT packSize for packType/packUse/sizeUnit (-1=all).
+BE_Pack_SelectAll	LOOKUP	backend	packs,packSizeUnits,packTypes,packUses		All packs + unit/use/type names.
+BE_Pack_SelectByID	CRUD	backend	packs		Pack by id.
+BE_Pack_Update	LOGIC	backend	packs	packs	Update pack, return row, then EXEC BE_Product_UpdateNames (regenerates all product names).
+BE_PackSegment_Delete	CRUD	backend	packsSegments	packsSegments	Delete packsSegments (segmentId,packId).
+BE_PackSegment_Insert	LOGIC	backend	packsSegments	packsSegments	Insert packsSegments; OUTPUT -1 on success, existing segmentId when duplicate.
+BE_PackSegment_SelectAll	CRUD	backend	packsSegments		All packsSegments.
+BE_PackSegment_Update	CRUD	backend	packsSegments	packsSegments	Update packsSegments composite key + isActive, return row.
+BE_PackSizeUnit_ActivateDeactivate	CRUD	backend		packSizeUnits	Set packSizeUnits.isActive.
+BE_PackSizeUnit_Delete	CRUD	backend	packSizeUnits	packSizeUnits	Hard delete packSizeUnit.
+BE_PackSizeUnit_Insert	LOGIC	backend	packSizeUnits	packSizeUnits	Unique sizeUnitName/NameEN (THROW 50000/60000), insert (no row returned).
+BE_PackSizeUnit_Search	LOOKUP	backend	packs,packSizeUnits		DISTINCT size units used by ACTIVE packs (packs.isActive=1) of packType/packUse (-1=all).
+BE_PackSizeUnit_SearchByName	CRUD	backend	packSizeUnits		packSizeUnits LIKE AR/EN.
+BE_PackSizeUnit_Select	CRUD	backend	packSizeUnits		All packSizeUnits.
+BE_PackSizeUnit_SelectByID	CRUD	backend	packSizeUnits		packSizeUnit by id.
+BE_PackSizeUnit_Update	LOGIC	backend	packSizeUnits	packSizeUnits	Unique name checks excluding self, update, then EXEC BE_Product_UpdateNames.
+BE_PackType_ActivateDeactivate	CRUD	backend		packTypes	Set packTypes.isActive.
+BE_PackType_Delete	CRUD	backend	packTypes	packTypes	Hard delete packType.
+BE_PackType_Insert	LOGIC	backend	packTypes	packTypes	Unique packTypeName/NameEN (THROW 50000/60000), insert.
+BE_PackType_Search	LOOKUP	backend	packs,packTypes		DISTINCT pack types used by ACTIVE packs of packUse (-1=all).
+BE_PackType_SearchByName	CRUD	backend	packTypes		packTypes LIKE AR/EN.
+BE_PackType_SelectAll	CRUD	backend	packTypes		All packTypes.
+BE_PackType_SelectByID	CRUD	backend	packTypes		packType by id AND isActive=1 (inactive returns nothing).
+BE_PackType_Update	LOGIC	backend	packTypes	packTypes	Unique name checks excluding self, update, return row, then EXEC BE_Product_UpdateNames.
+BE_PackUse_Select	CRUD	backend,reportsite	packUses		All packUses.
+BE_PackUse_SelectByCampaignId	LOOKUP	backend	campaigns,campaignsProducts,packs,packUses,products		DISTINCT packUses of campaign products.
+BE_Parameters_SelectByTemplate	LOOKUP	backend	parameters,parametersTemplates		DISTINCT parameters of a report template.
+BE_periods_Delete	LOGIC	backend	executions,periods	executions,periods	Delete all executions referencing the period (from or to) then the period (instances not deleted -> FK failure risk).
+BE_periods_Insert	LOGIC	backend	periods	periods	Period overlap validation per campaign (THROW 70000 if @fromdate or @toDate falls inside an existing period), insert, return row.
+BE_periods_SelectAll	LOOKUP	backend	executionReportsInstances,executions,periods		Periods of campaign with COUNT of report instances of executions using them.
+BE_periods_SelectbyId	CRUD	backend	periods		Period by id.
+BE_periods_Update	LOGIC	backend	periods	periods	Overlap validation excluding self (THROW 70000), update.
+BE_PresentationForms_SelectAll	CRUD	backend	presentationForms		All presentationForms.
+BE_Product_ActivateDeactivate	CRUD	backend		products	Set products.isActive.
+BE_Product_API_Insert	LOGIC	backend	brands,categories,packs,packSizeUnits,packTypes,surveysQuestions	products,productsQuestions	Insert product with GENERATED productNameEN (brandEN+' '+categoryEN+' '+packSize+' '+unitLettersEN+' '+packTypeEN); auto-link surveyId=4 questions; returns ProductId.
+BE_Product_Delete	CRUD	backend	products	products	Hard delete product.
+BE_Product_Insert	LOGIC	backend	brands,categories,packs,packSizeUnits,packTypes,products,surveysQuestions	products,productsQuestions	Same as Product_API_Insert (generated productNameEN, surveyId=4 question links) but returns full product row. No duplicate check.
+BE_Product_Search	LOOKUP	backend	brands,categories,classifications,industries,manufacturers,packs,packSizeUnits,packTypes,packUses,products,segments		Products + full hierarchy/pack/manufacturer; -1=all filters, name LIKE, packs.isActive=1, products.isActive default 1.
+BE_Product_SearchByBrandID	LOOKUP	backend	brands,categories,classifications,industries,manufacturers,packs,packSizeUnits,packTypes,packUses,products,segments		Products of brand + hierarchy; BUG: precedence => @brandId=-1 returns all incl. inactive packs.
+BE_Product_SearchPacks	LOOKUP	backend	packs,packSizeUnits,packTypes,packUses,products		Pack details of product(s) (productId -1=all) where packs.isActive=1.
+BE_Product_SelectAll	CRUD	backend	products		All products.
+BE_Product_SelectByID	LOOKUP	backend	brands,categories,classifications,products,segments		Product + classificationId, industryId, manufacturerId.
+BE_Product_Update	LOGIC	backend	brands,categories,packs,packSizeUnits,packTypes,products	products	Unique Arabic productName excluding self (THROW 50000), update with regenerated productNameEN, return row.
+BE_Product_UpdateNames	LOGIC	UNUSED (no direct caller; EXEC'd by BE_Brand/Category/Pack/PackType/PackSizeUnit_Update)	brands,categories,manufacturers,packs,packSizeUnits,packTypes,products	products	Regenerates productNameEN, productName (Arabic) and productAlias for ALL products from brand/category/pack/unit/type. Not called by app directly but EXEC'd by Brand/Category/Pack/PackType/PackSizeUnit Update.
+BE_ProductQuestion_ActivateDeactivate	CRUD	backend		productsQuestions	Set productsQuestions.isActive for (productId,questionId).
+BE_ProductQuestion_Delete	CRUD	backend	productsQuestions	productsQuestions	Delete productsQuestions by surveyQuestionId.
+BE_ProductQuestion_Insert	CRUD	backend	productsQuestions	productsQuestions	Insert productsQuestions, return row.
+BE_ProductQuestion_SelectAll	CRUD	backend	productsQuestions		All productsQuestions.
+BE_ProductQuestion_SelectByProductID	CRUD	backend	productsQuestions		productsQuestions of a product.
+BE_ProductQuestion_Update	LOGIC	backend	productsQuestions	productsQuestions	Upsert productsQuestions(productId,questionId).isActive.
+BE_QuestionAnswerFormats_SelectAll	CRUD	backend	QuestionAnswerFormats		All QuestionAnswerFormats.
+BE_Questions_ActivateDeactivate	CRUD	backend		questions	Set questions.isActive.
+BE_Questions_Delete	CRUD	backend	questions	questions	Hard delete question.
+BE_Questions_DeleteReport	LOGIC	backend	reports,reportsQuestions	reports	Deletes EVERY report that contains the question, then deletes all orphan reports (no reportsQuestions).
+BE_Questions_Insert	CRUD	backend	questions	questions	Insert question, return row.
+BE_Questions_Search	LOOKUP	backend	questions,questionTypes		questions + typeName; text LIKE (AR/EN/short); typeId NULL=all; isActive; ORDER BY questionId DESC.
+BE_Questions_SearchAll	LOOKUP	backend	questions,questionTypes		As Search without isActive; ORDER BY questionId DESC.
+BE_Questions_SelectAll	CRUD	backend	questions		All questions ORDER BY questionId DESC.
+BE_Questions_SelectAllbySurveyId	LOOKUP	backend	questions,surveysQuestions		Questions of a survey (surveysQuestions).
+BE_Questions_SelectByID	CRUD	backend	questions		Question by id (NULL dependQuestionId/choiceListId -> 0).
+BE_Questions_SelectByReportId	LOOKUP	backend	questions,reportsQuestions		Questions of a report ORDER BY reportsQuestions.questionOrder.
+BE_Questions_Update	CRUD	backend	questions	questions	Update question, return row.
+BE_QuestionType_SelectAll	CRUD	backend	questionTypes		All questionTypes.
+BE_Region_ActivateDeactivate	CRUD	backend		regions	Set regions.isActive.
+BE_Region_Delete	CRUD	backend	regions	regions	Hard delete region.
+BE_Region_Insert	LOGIC	backend	regions	regions	Unique regionName/NameEN globally (THROW 50000/60000), insert, return row.
+BE_Region_Search	LOOKUP	backend	cities,regions		regions + cityName; cityId -1=all; LIKE AR/EN; isActive default 1.
+BE_Region_SearchAll	LOOKUP	backend	cities,regions		As Search without isActive.
+BE_Region_SelectAll	CRUD	backend	regions		All regions.
+BE_Region_SelectByCityID	CRUD	backend	regions		Regions of a city (no isActive filter).
+BE_Region_SelectByID	CRUD	backend	regions		Region by id.
+BE_Region_Update	LOGIC	backend	regions	regions	Unique name checks excluding self, update, return row.
+BE_ReportInstanceParameters_SelectByReportInstanceId	LOOKUP	backend	v_BE_reportInstanceParameters		TOP(1) row of view v_BE_reportInstanceParameters for a report instance.
+BE_ReportParameterValue_GetCategory	LOGIC	backend	categories,products		From CSV productIds: if >1 distinct categoryId return '-99' (all) else the single categoryId.
+BE_ReportParameterValue_GetClassification	LOGIC	backend	categories,classifications,products		From CSV productIds: >1 distinct classificationId -> '-99' else the single id.
+BE_ReportParameterValue_GetIndustry	LOGIC	backend	categories,classifications,industries,products,segments		From CSV productIds: >1 distinct industryId -> '-99' else the single id.
+BE_ReportParameterValue_GetIndustryByBrand	LOGIC	backend	brands,industries,segments		From CSV brandIds: >1 distinct industryId -> '-99' else the single id.
+BE_ReportParameterValue_GetPackUseId	LOGIC	backend	packs,products		From CSV productIds: >1 distinct packUseId -> '-99' else the single id.
+BE_ReportParameterValue_GetSegment	LOGIC	backend	categories,classifications,products,segments		From CSV productIds: >1 distinct segmentId -> '-99' else the single id.
+BE_ReportParameterValue_GetSegmentByBrand	LOGIC	backend	brands,segments		From CSV brandIds: >1 distinct segmentId -> '-99' else the single id.
+BE_Reports_ActivateDeactivate	CRUD	backend		reports	Set reports.isActive.
+BE_Reports_Delete	CRUD	backend	reports	reports	Hard delete report.
+BE_Reports_Insert	CRUD	backend	reports	reports	Insert report, return row.
+BE_Reports_Search	LOOKUP	backend	reports,reportTypes,surveysReports		DISTINCT reports+typeName for survey (NULL=all); name LIKE; typeId/isActive NULL=all; ORDER BY reportId DESC.
+BE_Reports_SelectAll	LOOKUP	backend	reports,surveysReports		DISTINCT reports of a survey ORDER BY reportId DESC.
+BE_Reports_SelectbyCampaignId	LOOKUP	backend	campaigns,reports,reportSets,surveysReports		Reports of survey used by campaign's reportSets ORDER BY reportId DESC.
+BE_Reports_SelectbyExecutionId	LOOKUP	backend	executions,reports,reportSets,surveysReports		Reports of survey used by the execution's campaign reportSets ORDER BY reportId DESC.
+BE_Reports_SelectbyId	LOOKUP	backend	reports,reportTypes		Report + reportTypes.hasAnswerChoices.
+BE_Reports_SelectDefaultbyQuestion	LOOKUP	backend	reports,reportsQuestions		Default reports (isDefault=1) containing a question; surveyId/hasAnswerChoices returned as '0'.
+BE_Reports_SelectDistinctbyId	LOOKUP	backend	reports,reportTypes,surveysReports		Report + hasAnswerChoices (only if linked to a survey).
+BE_Reports_Update	CRUD	backend		reports	Update report name/isActive/remarks.
+BE_reportSets_Delete	CRUD	backend	reportSets	reportSets	Hard delete reportSet.
+BE_reportSets_Insert	LOGIC	backend	reports,reportSets,surveysReports	reportSets	Unique reportSet name AR/EN per campaign (THROW 50000/60000); resolves surveyReportId from (surveyId,reportId) - silently inserts nothing if no mapping; return row.
+BE_reportSets_SelectAll	LOOKUP	backend	categories,classifications,packUses,reports,reportSets,segments,surveysReports		Active reportSets of campaign + names; NULL classification/segment/category shown as 'متعدد' (multiple), NULL packUse as 'الكل' (all); ORDER BY reportSetId DESC.
+BE_reportSets_SelectById	LOOKUP	backend	reports,reportSets,surveysReports		reportSet + report name/id.
+BE_reportSets_Update	LOGIC	backend	reportSets,surveysReports	reportSets	Unique name per campaign excluding self; re-resolve surveyReportId (NULL if no mapping); update all columns.
+BE_ReportsQuestion_DeletebyReportId	CRUD	backend	reportsQuestions	reportsQuestions	Delete all reportsQuestions of a report.
+BE_ReportsQuestion_Insert	CRUD	backend		reportsQuestions	Insert reportsQuestions with isRequiredQuestion=1 and order.
+BE_ReportsQuestion_SelectAll	CRUD	backend	reportsQuestions		All reportsQuestions.
+BE_ReportTemplate_SelectByReportInstance	LOGIC	backend	executionReportsInstances,executions,reports,reportSets,reportTemplates,reportTemplatesPresentations,surveysReports		Resolve SSRS reportTemplate for a report instance: reports.reportTypeId + reportSets.surveyId + presentationFormId via reportTemplatesPresentations.
+BE_ReportType_SelectAll	CRUD	backend	reportTypes		All reportTypes.
+BE_Schedule_ActivateDeactivate	CRUD	backend		schedules	Set schedules.isActive.
+BE_Schedule_Delete	CRUD	backend	schedules	schedules	Hard delete schedule.
+BE_Schedule_Insert	LOGIC	backend	schedules	schedules	Get-or-create schedule (monthNo,year): insert; on error (unique violation) OUTPUT existing active scheduleId.
+BE_Schedule_Search	LOOKUP	backend	monthes,schedules		schedules + monthName; monthNo/year -1=all; isActive default 1; ORDER BY year, monthNo.
+BE_Schedule_SelectAll	LOOKUP	backend	monthes,schedules		schedules with 'MonthEN-Year'/'MonthAR-Year' names ORDER BY year, monthNo.
+BE_Schedule_SelectByID	LOOKUP	backend	monthes,schedules		Schedule + generated names.
+BE_Schedule_Update	CRUD	backend	schedules	schedules	Update schedule, return row.
+BE_Segment_ActivateDeactivate	CRUD	backend		segments	Set segments.isActive.
+BE_Segment_Delete	CRUD	backend	segments	segments	Hard delete segment.
+BE_Segment_Insert	LOGIC	backend	segments	segments	Unique segmentName/NameEN (THROW 50000/60000), insert.
+BE_Segment_Search	LOOKUP	backend	industries,segments		segments + industry; industryId -1=all; LIKE; storedInCoolers NULL=all; isActive default 1.
+BE_Segment_SearchAll	LOOKUP	backend	industries,segments		As Search without isActive.
+BE_Segment_SelectAll	LOOKUP	backend	industries,segments		All segments + industryName.
+BE_Segment_SelectByCampaignId	LOOKUP	backend	Brands,campaigns,campaignsProducts,industries,products,segments		DISTINCT segments (of brands) of campaign products.
+BE_Segment_SelectByID	LOOKUP	backend	industries,segments		Segment + industryName.
+BE_Segment_Update	LOGIC	backend	segments	segments	Unique name checks excluding self, update, return row.
+BE_StartEnd_GetByExecutionId_Periods	LOOKUP	backend	executions,periods		Execution date window = fromPeriod.fromDate .. toPeriod.toDate.
+BE_StartEnd_GetByExecutionId_Schedules	LOOKUP	backend	executions,schedules		Execution window as 'monthNo-year' strings of from/to schedules.
+BE_Status_SelectAll	CRUD	backend	statuses		All statuses.
+BE_Status_SelectAllExecutionStatus	CRUD	backend	statuses		statuses WHERE statusTypeId=2.
+BE_Survey_SelectAll	CRUD	backend	surveys		surveys excluding surveyId=2 (cooler survey hidden).
+BE_Survey_SelectbyReportId	LOOKUP	backend	surveys,surveysReports		Surveys of a report excluding surveyId=2.
+BE_SurveyQuestions_Insert	CRUD	backend		surveysQuestions	Insert surveysQuestions(surveyId,questionId,order,isCoolerQuestion).
+BE_SurveyQuestions_Search	LOOKUP	backend	questions,surveysQuestions		Survey questions of @surveyId PLUS always surveyId=2 (cooler) questions.
+BE_SurveyQuestions_SelectByQuestion	LOOKUP	backend	questions,surveysQuestions		surveysQuestions rows of a question.
+BE_SurveyReports_Insert	CRUD	backend		surveysReports	Insert surveysReports(reportId,surveyId,isCoolerReport).
+BE_SurveyReports_SelectAll	CRUD	backend	surveysReports		All surveysReports.
+BE_UserRole_Delete	CRUD	backend	AspNetRoles	AspNetRoles	Delete AspNetRoles row.
+BE_UserRole_Insert	CRUD	backend	AspNetRoles	AspNetRoles	Insert AspNetRoles (Id supplied), return row.
+BE_UserRole_SelectAll	CRUD	backend	AspNetRoles		All AspNetRoles.
+BE_UserRole_SelectByID	CRUD	backend	AspNetRoles		AspNetRole by Id.
+BE_UserRole_SelectByUserID	LOOKUP	backend	AspNetRoles,AspNetUserRoles		Roles of a user.
+BE_UserRole_Update	CRUD	backend	AspNetRoles	AspNetRoles	Update AspNetRoles (incl. Id), return row.
+BE_Visit_Assign	CRUD	backend		visits	Set visits.employeeId (same as AssignVisit).
+BE_Visit_Delete	LOGIC	backend	visits	visits	Hard delete visit, on FK error soft delete (isActive=0); then renumber visitFreqNo (-1) of later active visits of same employee/schedule/outlet via cursor.
+BE_Visit_DeleteDetails	CRUD	backend	visitDetails	visitDetails	Delete visitDetails of a visit.
+BE_Visit_GetVisitDetails	LOOKUP	backend	campaigns,campaignsVisits,chains,cities,deals,districts,employees,outlets,outletTypes,regions,statuses,visitDetails,visits		Full visit detail (outlet, location, employee, visit status statusTypeId=1, coords) - requires campaign/deal link.
+BE_Visit_Insert	LOGIC	backend	visits	visits	Insert visit with visitFreqNo = COUNT(existing visits same employee+schedule+outlet, incl. inactive)+1; OUTPUT new id.
+BE_Visit_InsertDetails	CRUD	backend	visitDetails	visitDetails	Insert visitDetails (coord_X->startLatitude, coord_Y->startLongitude, remarks->surveyorComments), return row.
+BE_Visit_Review	LOOKUP	backend	campaigns,campaignsVisits,chains,cities,deals,districts,employees,outlets,outletTypes,regions,statuses,visitDetails,visits		Visit review grid: active visits + details + status(type 1) + campaign/deal; -1=all filters; endTime date range NULL-open; outlet name LIKE.
+BE_Visit_Search	LOOKUP	backend	districts,outlets,statuses,visitDetails,visits		Active visits + status for employee/schedule/outlet/district (-1=all).
+BE_Visit_SearchDistrict	UNUSED	UNUSED	districts,outlets,visits		DISTINCT districts with active visits (dup of BE_District_SearchVisit).
+BE_Visit_SelectAll	CRUD	backend,mobile	visits		All visits.
+BE_Visit_SelectAllDetails	CRUD	backend	visitDetails		All visitDetails.
+BE_Visit_SelectAllStatus	UNUSED	UNUSED	statuses		statuses WHERE statusTypeId=1.
+BE_Visit_SelectByID	CRUD	backend	visits		Visit by id.
+BE_Visit_SelectDetailByID	CRUD	backend	visitDetails		visitDetails by visitId.
+BE_Visit_SelectDistinct	LOOKUP	backend	visits		MAX(visitFreqNo) per (employee,schedule,outlet).
+BE_Visit_Update	CRUD	backend	visits	visits	Update visit columns, return row.
+BE_Visit_UpdateDetails	CRUD	backend	visitDetails	visitDetails	Update visitDetails row, return row.
+BE_Visit_UpdateStatus	UNUSED	UNUSED	statuses	statuses	Misnamed: updates statuses lookup row.
+BE_VisitDetails_Delete	UNUSED	UNUSED		brandsSurveys,campaignsVisits,manufacturersSurveys,productsSurveys,visitDetails,visits	Full visit cascade delete: manufacturersSurveys, brandsSurveys, productsSurveys, visitDetails, campaignsVisits, visits (no transaction).
+CWS_Manufacturer_Coolers_Pivot	REPORT	backend	campaigns,campaignsManufacturers,campaignsManufacturersQuestions,campaignsVisits,cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,outlets,questions,regions,visitDetails,visits		Customer-web pivot cooler pivot by location (pivot); completed visits only (statusId=3), -99=all, -111=all locations, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+CWS_Manufacturer_NumVal_Pivot	REPORT	backend	campaigns,campaignsManufacturers,campaignsManufacturersQuestions,campaignsVisits,cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,outlets,questions,regions,visitDetails,visits		Customer-web pivot manufacturer numeric value answers (pivot); completed visits only (statusId=3), -99=all, -111=all locations, '09/09/1900'=no date bound, @calculationMethod switches % vs total, CSV params via rpt_FnSplit
+CWS_Manufacturer_YesNo_Pivot	REPORT	backend	campaigns,campaignsManufacturers,campaignsManufacturersQuestions,campaignsVisits,cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,outlets,questions,regions,visitDetails,visits		Customer-web pivot manufacturer Yes/No answer distribution (pivot); completed visits only (statusId=3), -99=all, -111=all locations, '09/09/1900'=no date bound, @calculationMethod switches % vs total, CSV params via rpt_FnSplit
+CWS_Products_Avilabilty_Pivot	REPORT	backend	brands,campaigns,campaignsProducts,campaignsProductsQuestions,campaignsVisits,categories,cities,districts,manufacturers,outlets,packs,packSizeUnits,packTypes,packUses,Products,productsQuestions,ProductsQuestions,productsSurveys,questions,regions,visitDetails,visits		Customer-web pivot product availability (Yes/No answer %) (pivot); completed visits only (statusId=3), -99=all, -111=all locations, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+DeleteChoice	CRUD	mobile	choices	choices	Hard delete choice.
+DeleteQuestion	CRUD	mobile	questions	questions	Hard delete question.
+DeleteVisit	LOGIC	mobile	visits	visits	Identical to BE_Visit_Delete (delete-or-soft-delete + visitFreqNo renumbering) used by mobile.
+DeleteVisitDetails	UNUSED	UNUSED	visitDetails	visitDetails	Delete visitDetails of a visit.
+DeleteVisitStatus	CRUD	backend	visitstatus	visitstatus	Delete visitStatus row. BROKEN: references table(s) not in schema: visitstatus.
+InsertVisit	LOGIC	mobile	visits	visits	Identical to BE_Visit_Insert (visitFreqNo = count+1) used by mobile.
+InsertVisitStatus	CRUD	backend	visitstatus	visitstatus	Insert visitStatus with explicit id, return row. BROKEN: references table(s) not in schema: visitstatus.
+MOB_Finish_UpdateVisitStatus	LOGIC	mobile	outlets,visitDetails,visits	outlets,visitDetails	Finish visit: set status/endTime=GETDATE()/end coords unless already completed (statusId=3); ALWAYS overwrite outlet coords with finish location; increment visitDetails.remarks as attempt counter.
+MOB_Finish_WriteBrandsSurveys	LOGIC	mobile		brandsSurveys	Upsert brandsSurveys answer (insert, on error update by surveyQuestionId+visitId).
+MOB_Finish_WriteCoolersSurveys	LOGIC	mobile		manufacturersSurveys	Upsert cooler answer in manufacturersSurveys with coolerEntityNo/isCoolerAnswer; update branch ignores coolerNo (overwrites all coolers of that question).
+MOB_Finish_WriteManufacturersSurveys	LOGIC	mobile		manufacturersSurveys	Upsert manufacturersSurveys answer.
+MOB_Finish_WriteProductsSurveys	LOGIC	mobile		productsSurveys	Upsert productsSurveys answer.
+MOB_LK_SelectChoicesByQuestionId	LOOKUP	mobile	choiceLists,choices,questions		Choices of question's choiceList ORDER BY choiceOrder.
+MOB_LK_SelectQuestionsBySurvey	LOOKUP	mobile	questions,questionTypes,surveys,surveysQuestions		Questions of survey (dependQuestionId NULL->0) ORDER BY surveysQuestions.questionOrder.
+MOB_Login_GetEmployeeDataByUserId	CRUD	mobile	employees		employeeId/name by AspNet userSecId.
+MOB_ManuSurv_SelectCoolersQuestionsByManufacturer	LOOKUP	mobile	campaignsManufacturers,campaignsManufacturersQuestions,campaignsVisits,manufacturersQuestions,surveysQuestions		Active cooler questions (isCoolerQuestion=1) of manufacturer assigned to the visit's campaign ORDER BY questionOrder.
+MOB_ManuSurv_SelectManufacturers	LOOKUP	mobile	campaignsManufacturers,campaignsManufacturersQuestions,campaignsVisits,manufacturers		Active manufacturers of the visit's campaign that have campaign questions.
+MOB_ManuSurv_SelectQuestionsByManufacturer	LOOKUP	mobile	campaignsManufacturers,campaignsManufacturersQuestions,campaignsVisits,manufacturersQuestions,surveysQuestions		Active non-cooler manufacturer questions (surveyId=1) assigned to visit's campaign ORDER BY questionOrder.
+MOB_ProdSurv_SelectBrandsBySegment	LOOKUP	mobile	brands,campaignsBrands,campaignsBrandsQuestions,campaignsProducts,campaignsProductsQuestions,categories,classifications,products,segments		Active brands of a segment that are in the visit's campaign (via campaign products or campaign brands); comma cross joins (perf risk).
+MOB_ProdSurv_SelectBrandsQuestionsByBrand	LOOKUP	mobile	brandsQuestions,campaignsBrands,campaignsBrandsQuestions,campaignsVisits,surveysQuestions		Active brand questions (surveyId=3) assigned to visit's campaign ORDER BY questionOrder.
+MOB_ProdSurv_SelectIndustries	LOOKUP	mobile	brands,campaignsBrands,campaignsBrandsQuestions,campaignsProducts,campaignsProductsQuestions,categories,classifications,industries,products,segments		Active industries having campaign products/brands for the visit; comma cross joins (perf risk).
+MOB_ProdSurv_SelectProductsByBrand	LOOKUP	mobile	campaignsProducts,campaignsProductsQuestions,campaignsVisits,categories,packs,packSizeUnits,packTypes,products,productsQuestions		Active products of brand that have campaign product questions for the visit's campaign ORDER BY categoryName, roundedSize.
+MOB_ProdSurv_SelectQuestionsByProduct	LOOKUP	mobile	campaignsProducts,campaignsProductsQuestions,campaignsVisits,productsQuestions,surveysQuestions		Active product questions (surveyId=4) assigned to visit's campaign ORDER BY questionOrder.
+MOB_ProdSurv_SelectSegments	LOOKUP	mobile	brands,campaignsBrands,campaignsBrandsQuestions,campaignsProducts,campaignsProductsQuestions,categories,classifications,products,segments		Active segments having campaign products/brands for the visit; comma cross joins (perf risk).
+MOB_SelectBrandsQuestionsByBrand	UNUSED	UNUSED	brandsQuestions,surveysQuestions		Active brand questions (surveyId=3) of brand (pre-campaign version).
+MOB_SelectCoolersQuestionsByManufacturer	UNUSED	UNUSED	coolersquestions,surveysQuestions		Active coolersQuestions of manufacturer. BROKEN: references table(s) not in schema: coolersquestions.
+MOB_SelectManufacturersQuestionsByManufacturer	UNUSED	UNUSED	manufacturersQuestions,surveysQuestions		Active manufacturer questions (surveyId=1).
+MOB_SelectProductsByBrand	UNUSED	UNUSED	categories,packs,packSizeUnits,packTypes,products		Active products of brand ORDER BY categoryName, roundedSize.
+MOB_SelectProductsQuestionsByProduct	UNUSED	UNUSED	productsQuestions,surveysQuestions		Active product questions (surveyId=4).
+MOB_SelectQuestionsBySurvey	UNUSED	UNUSED	questions,questionTypes,surveys,surveysQuestions		Questions of survey ORDER BY questionOrder.
+MOB_SelectVisitsCitiesByEmployee	UNUSED	UNUSED	cities,districts,outlets,regions,schedules,visitDetails,visits		Old copy of MOB_Visits_SelectCitiesByEmployee.
+MOB_SelectVisitsDistrictsByRegionAndEmployee	UNUSED	UNUSED	districts,outlets,regions,schedules,visitDetails,visits		Old copy of MOB_Visits_SelectDistrictsByRegionAndEmployee.
+MOB_SelectVisitsOutletsByDistrictAndEmployee	UNUSED	UNUSED	chains,outlets,outletTypes,schedules,visitDetails,visits		Old copy (inner join chains).
+MOB_SelectVisitsRegionsByCityAndEmployee	UNUSED	UNUSED	districts,outlets,regions,schedules,visitDetails,visits		Old copy of MOB_Visits_SelectRegionsByCityAndEmployee.
+MOB_SelectVisitsRemainingCounterByEmployee	UNUSED	UNUSED	schedules,visitDetails,visits,visitstatus		Old copy using visitStatus table. BROKEN: references table(s) not in schema: visitstatus.
+MOB_SelectVisitsSummaryByOutletAndEmployee	UNUSED	UNUSED	schedules,visitDetails,visits,visitstatus		Old copy using visitStatus table. BROKEN: references table(s) not in schema: visitstatus.
+MOB_SelectVisitsTotalCounterByEmployee	UNUSED	UNUSED	schedules,visitDetails,visits		Old copy.
+MOB_UpdateVisitStatus	UNUSED	UNUSED	visitDetails	visitDetails	Old finish-visit (status, startTime, endTime=GETDATE() unless completed; remarks counter).
+MOB_Visits_SelectCitiesByEmployee	LOOKUP	mobile	cities,districts,outlets,regions,schedules,visitDetails,visits		Mobile work-list: DISTINCT cities of employee's active, not-completed (statusId<>3) visits whose schedule = current server month/year.
+MOB_Visits_SelectDistrictsByRegionAndEmployee	LOOKUP	mobile	districts,outlets,regions,schedules,visitDetails,visits		Mobile work-list districts in region (same current-month/pending rule).
+MOB_Visits_SelectOutletsByDistrictAndEmployee	LOOKUP	mobile	chains,outlets,outletTypes,schedules,visitDetails,visits		Mobile work-list outlets in district (same rule; chain NULL -> 0/'').
+MOB_Visits_SelectRegionsByCityAndEmployee	LOOKUP	mobile	districts,outlets,regions,schedules,visitDetails,visits		Mobile work-list regions in city (same rule).
+MOB_Visits_SelectRemainingCounterByEmployee	LOOKUP	mobile	schedules,statuses,visitDetails,visits		Count of employee's active current-month visits with statusId<>3.
+MOB_Visits_SelectSummaryByOutletAndEmployee	LOOKUP	mobile	schedules,statuses,visitDetails,visits		Employee's active pending current-month visits at an outlet.
+MOB_Visits_SelectTotalCounterByEmployee	LOOKUP	mobile	schedules,visitDetails,visits		Count of employee's active current-month visits (any status).
+MOB_Visits_StartVisit	LOGIC	mobile		visitDetails	Start visit: visitDetails.startTime=GETDATE() + start coordinates (no status change, no guard against restarting).
+MOB_WriteBrandsSurveys	UNUSED	UNUSED		brandsSurveys	Old upsert brandsSurveys (answer only).
+MOB_WriteCoolersSurveys	UNUSED	UNUSED	coolerssurveys	coolerssurveys	Old upsert into coolersSurveys keyed by coolerId. BROKEN: references table(s) not in schema: coolerssurveys.
+MOB_WriteManufacturersSurveys	UNUSED	UNUSED		manufacturersSurveys	Old upsert manufacturersSurveys.
+MOB_WriteProductsSurveys	UNUSED	UNUSED		productsSurveys	Old upsert productsSurveys.
+NewDeleteCommand	UNUSED	UNUSED	districts	districts	Designer leftover: delete district.
+NewInsertCommand	UNUSED	UNUSED	districts	districts	Designer leftover: insert district.
+NewSelectCommand	UNUSED	UNUSED	outlets		Designer leftover: select outlets.
+NewUpdateCommand	UNUSED	UNUSED	districts	districts	Designer leftover: update district.
+ReviewVisit	LOOKUP	backend	chains,cities,districts,employees,outlets,outletTypes,regions,visitDetails,visits,visitstatus		Old visit review (visitStatus table, inner join chains) - filters as BE_Visit_Review without campaign/deal. BROKEN: references table(s) not in schema: visitstatus.
+RPT_Brand_MultipleChoice_Chart	REPORT	ssrs	brands,brandsQuestions,brandsSurveys,campaigns,campaignsbrands,campaignsbrandsQuestions,campaignsVisits,cities,districts,manufacturers,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS brand multiple-choice answer distribution (chart); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Brand_YesNo_Chart	REPORT	ssrs	brands,brandsQuestions,brandsSurveys,campaigns,campaignsbrands,campaignsVisits,cities,districts,manufacturers,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS brand Yes/No answer distribution (chart); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_brand_YesNo_Detail	REPORT	ssrs	brands,brandsQuestions,brandsSurveys,campaigns,campaignsBrands,campaignsVisits,cities,districts,manufacturers,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS brand Yes/No answer distribution (detail/table); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Brands_MultipleChoice_Detail	REPORT	ssrs	brands,brandsQuestions,brandsSurveys,campaigns,campaignsbrands,campaignsbrandsQuestions,campaignsVisits,cities,districts,manufacturers,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS brand multiple-choice answer distribution (detail/table); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Brands_NumVal_Chart	REPORT	ssrs	brands,brandsQuestions,brandsSurveys,campaigns,campaignsBrands,cities,districts,manufacturers,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS brand numeric value answers (chart); NO statusId=3 filter, -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Brands_Numval_Chart3	UNUSED	UNUSED	brands,brandsQuestions,brandsSurveys,campaigns,campaignsBrands,cities,districts,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS brand numeric value answers (chart); NO statusId=3 filter, -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Brands_NumVal_Detail	REPORT	ssrs	brands,brandsQuestions,brandsSurveys,campaigns,campaignsBrands,cities,districts,manufacturers,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS brand numeric value answers (detail/table); NO statusId=3 filter, -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Brands_NumVal_Details	UNUSED	UNUSED	brands,brandsQuestions,brandsSurveys,campaigns,campaignsBrands,cities,districts,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS brand numeric value answers (detail/table); NO statusId=3 filter, -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Brands_Percent_Chart	REPORT	ssrs	brands,brandsQuestions,brandsSurveys,campaigns,campaignsBrands,cities,districts,manufacturers,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS brand percentage answers (chart); NO statusId=3 filter, -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Brands_Percent_Detail	REPORT	ssrs	brands,brandsQuestions,brandsSurveys,campaigns,campaignsBrands,cities,districts,manufacturers,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS brand percentage answers (detail/table); NO statusId=3 filter, -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Brands_Shares_Chart	REPORT	ssrs	brands,brandsQuestions,brandsSurveys,campaigns,campaignsBrands,cities,districts,manufacturers,monthes,outlets,periods,questions,regions,schedules,segments,visitDetails,visits		SSRS brand share (chart); NO statusId=3 filter, -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Brands_Shares_Details	REPORT	ssrs	brands,brandsQuestions,brandsSurveys,campaigns,campaignsBrands,cities,districts,manufacturers,monthes,outlets,periods,questions,regions,schedules,segments,visitDetails,visits		SSRS brand share (detail/table); NO statusId=3 filter, -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Brands_SUM_Chart	REPORT	ssrs	brands,brandsQuestions,brandsSurveys,campaigns,campaignsBrands,cities,districts,manufacturers,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS brand summed numeric answers (chart); NO statusId=3 filter, -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Brands_SUM_Detail	REPORT	ssrs	brands,brandsQuestions,brandsSurveys,campaigns,campaignsBrands,cities,districts,manufacturers,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS brand summed numeric answers (detail/table); NO statusId=3 filter, -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Brands_Total_Shares	UNUSED	UNUSED	brands,brandsQuestions,brandsSurveys,campaigns,campaignsBrands,cities,districts,manufacturers,monthes,outlets,periods,questions,regions,schedules,segments,visitDetails,visits		SSRS brand total share of shelf (dataset); NO statusId=3 filter, -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Brands_Total_Shares_Chart	REPORT	ssrs	brands,brandsQuestions,brandsSurveys,campaigns,campaignsBrands,cities,districts,manufacturers,monthes,outlets,periods,questions,regions,schedules,segments,visitDetails,visits		SSRS brand total share of shelf (chart); NO statusId=3 filter, -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Brands_Total_Shares_Detail	REPORT	ssrs	brands,brandsQuestions,brandsSurveys,campaigns,campaignsBrands,cities,districts,manufacturers,monthes,outlets,periods,questions,regions,schedules,segments,visitDetails,visits		SSRS brand total share of shelf (detail/table); NO statusId=3 filter, -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_BrandSurveyTable	UNUSED	UNUSED	brands,brandsQuestions,brandsSurveys,cities,districts,outlets,questions,regions,schedules,visitDetails,visits		SSRS brand survey answers (detail/table); NO statusId=3 filter
+RPT_Campaigns_SelectAll	LOOKUP	backend,reportsite	campaigns		Active campaigns (isActive=1) of a deal (report parameter list).
+RPT_Campaigns_SelectByCampaignId	LOOKUP	backend,reportsite	campaigns		Campaign by id if active.
+RPT_Categories_ByProductIds	LOGIC	backend,reportsite	products		From CSV productIds: >1 distinct categoryId -> -99 else the single categoryId (report parameter derivation).
+RPT_Chains_GetByChainName	LOOKUP	backend,reportsite	chains		Chain id by exact Arabic name (used by outlet import).
+rpt_CoolerMultiple	REPORT	ssrs	cities,coolersquestions,coolerssurveys,districts,manufacturers,monthes,outlets,questions,regions,schedules,visits		SSRS cooler multiple-choice answer distribution (dataset); -99=all, CSV params via rpt_FnSplit, BROKEN: references missing table
+rpt_CoolerMultiple_Percent	REPORT	ssrs	cities,coolersquestions,coolerssurveys,districts,manufacturers,monthes,outlets,questions,regions,schedules,visitDetails,visits		SSRS cooler multiple-choice answer distribution (dataset); completed visits only (statusId=3), -99=all, CSV params via rpt_FnSplit, BROKEN: references missing table
+rpt_CoolerMultiple_Table	REPORT	ssrs	cities,coolersquestions,coolerssurveys,districts,manufacturers,outlets,questions,regions,schedules,visitDetails,visits		SSRS cooler multiple-choice answer distribution (detail/table); completed visits only (statusId=3), -99=all, CSV params via rpt_FnSplit, BROKEN: references missing table
+rpt_CoolersYesNoTable	UNUSED	UNUSED	cities,coolersquestions,coolerssurveys,districts,manufacturers,monthes,outlets,questions,regions,schedules,visits		SSRS cooler Yes/No answer distribution (detail/table); -99=all, CSV params via rpt_FnSplit, BROKEN: references missing table
+rpt_CoolerYesNo	REPORT	ssrs	cities,coolersquestions,coolerssurveys,districts,manufacturers,monthes,outlets,questions,regions,schedules,visits		SSRS cooler Yes/No answer distribution (dataset); -99=all, CSV params via rpt_FnSplit, BROKEN: references missing table
+rpt_CoolerYesNoPercent	REPORT	ssrs	cities,coolersquestions,coolerssurveys,districts,manufacturers,monthes,outlets,questions,regions,schedules,visits		SSRS cooler Yes/No answer distribution (dataset); -99=all, CSV params via rpt_FnSplit, BROKEN: references missing table
+RPT_Deals_SelectAll	LOOKUP	backend,reportsite	deals		All deals ORDER BY dealId DESC.
+RPT_Deals_SelectByDealId	LOOKUP	backend,reportsite	deals		Deal by id.
+RPT_Districts_GetByDistrictName	LOOKUP	backend,reportsite	districts		District id by exact Arabic name (outlet import).
+RPT_districts_GetById	UNUSED	UNUSED	districts		District by id.
+RPT_Employees_Followup	REPORT	ssrs	campaignsVisits,employees,visitDetails,visits		SSRS employee follow-up: per employee+schedule (range, employee -99=all) count of done (statusId=3) vs not-done visits; @campaignId accepted but NOT used in filter (join to campaignsVisits only).
+RPT_Employees_SelectByCampaign	LOOKUP	backend,reportsite	campaignsVisits,employees,visits		DISTINCT active employees having visits in campaign.
+RPT_EmployeeSurvey	UNUSED	UNUSED	visitDetails,visits		Completed visits (statusId=3) between schedule ids for employee (-99=all).
+RPT_GetAllBrandManufactureNames	LOGIC	reportsite	brands,manufacturers		Report header text 'Manufacturer-Brand , ...' from CSV ids (manufacturer-driven pairing; NULL brand -> manufacturer only); returns via #Result.
+rpt_GetCategoryEname	REPORT	ssrs	categories		SSRS label lookup: categoryNameEN by id.
+rpt_GetCityName	REPORT	ssrs	cities		SSRS label lookup: active city EN name by id.
+rpt_GetManufacutrerName	REPORT	ssrs	manufacturers		SSRS label lookup: manufacturer EN names for CSV ids.
+rpt_getPacks	REPORT	ssrs	packs,packSizeUnits,packTypes		SSRS label lookup: pack label 'size unitEN typeEN'.
+rpt_getPackUse	REPORT	ssrs	packUses		SSRS label lookup: packUseNameEN by id.
+rpt_GetQuestionEn	REPORT	ssrs	questions		SSRS label lookup: question row by id.
+rpt_GetQuestionsEn	REPORT	ssrs	questions		SSRS label lookup: questionTextEN by id.
+rpt_GetregionNames	REPORT	ssrs	regions		SSRS label lookup: active region EN name by id.
+rpt_GetScheduleName	REPORT	ssrs	monthes,schedules		SSRS label lookup: schedule month EN + year.
+RPT_LK_CalculationMethods_SelectAll	LOOKUP	backend,reportsite	calculationMethods		calculationMethods only when questionTypeId is 1 or 2, otherwise empty.
+RPT_LK_Campaigns_SelectAll	LOOKUP	backend,reportsite	campaigns		Active campaigns ORDER BY campaignId DESC.
+RPT_LK_campaignsBrands_SelectAll	LOOKUP	backend,reportsite	brands,campaignsBrands		DISTINCT active campaign brands of manufacturer.
+RPT_LK_campaignsBrandsProducts_SelectAll	LOOKUP	backend,reportsite	brands,campaignsProducts,products		DISTINCT active brands of manufacturer having campaign products.
+RPT_LK_campaignsManufacturers_SelectAll	LOOKUP	backend,reportsite	campaignsManufacturers,manufacturers		DISTINCT campaign manufacturers.
+RPT_LK_Categories_SelectAll	LOOKUP	backend,reportsite	categories		Active categories; classificationId -99=all.
+RPT_LK_Category_NameEN_ById	LOOKUP	backend,reportsite	categories		Category by id.
+RPT_LK_chains_SelectAll	LOOKUP	backend,reportsite	chains		Active chains.
+RPT_LK_Cities_SelectAll	LOOKUP	backend,reportsite	campaignsDistricts,cities,districts,regions		DISTINCT active cities of campaign districts.
+RPT_LK_City_NameEN_ById	LOOKUP	backend,reportsite	cities		Active city by id.
+RPT_LK_classifications_SelectAll	LOOKUP	backend,reportsite	classifications		Active classifications; segmentId -99=all.
+RPT_LK_Districts_SelectAll	LOOKUP	backend,reportsite	campaignsDistricts,districts,regions		Active campaign districts; regionId -99=all (precedence: when -99 city filter ignored), cityId -99=all.
+RPT_LK_GetBrandManufactureNames	UNUSED	UNUSED	brands,manufacturers		Copy of BE_CommaSeparated_GetAllBrandManufactureNames (returns single unnamed column).
+RPT_LK_Industries_SelectAll	LOOKUP	backend,reportsite	industries		Active industries.
+RPT_LK_Manufacturers_Select_By_manufacturerId	LOOKUP	backend,reportsite	manufacturers		Manufacturer by id.
+RPT_LK_Outlets_SelectAll	LOOKUP	backend,reportsite	districts,outlets,regions		Active outlets; city/region/district -99=all; outletNameEN returns Arabic name.
+RPT_LK_OutletTypes_SelectAll	LOOKUP	backend,reportsite	outletTypes		Active outlet types.
+RPT_LK_Pack_NameEN_ById	LOOKUP	backend,reportsite	packs,packSizeUnits,packTypes		Pack label 'size unitNameEN packTypeNameEN'.
+RPT_LK_Packs_SelectAll	LOOKUP	backend,reportsite	packs,packSizeUnits		Active packs with label 'size unitName'; packUse/packType -99=all.
+RPT_LK_packTypes_SelectAll	LOOKUP	backend,reportsite	packs,packTypes		DISTINCT active pack types; packUseId -99=all.
+RPT_LK_PackUse_NameEN_ById	LOOKUP	backend,reportsite	packUses		packUse by id.
+RPT_LK_packUses_SelectAll	LOOKUP	backend,reportsite	packUses		Active packUses.
+RPT_LK_QuestionType_SelectByReportId	LOOKUP	backend,reportsite	questions,reports,reportsQuestions,reportTypes		Returns report's reportTypeId aliased as questionId.
+RPT_LK_Region_NameEN_ById	LOOKUP	backend,reportsite	regions		Active region by id.
+RPT_LK_Regions_SelectAll	LOOKUP	backend,reportsite	campaignsDistricts,districts,regions		DISTINCT active regions of campaign districts; cityId -99=all.
+RPT_LK_Reports_SelectAll	LOOKUP	backend,reportsite	reports,reportSets,surveysReports		DISTINCT reports of a survey (@campaignId ignored).
+RPT_LK_Reports_SelectByReportId	LOOKUP	backend,reportsite	reports		Report by id.
+RPT_LK_ReportsChoices_SelectAll	LOOKUP	backend,reportsite	choiceLists,choices,questions,reports,reportsQuestions,reportTypes		DISTINCT choices of report questions when reportType.hasAnswerChoices=1.
+RPT_LK_ReportType_SelectByReportId	LOOKUP	backend,reportsite	questions,reports,reportsQuestions,reportTypes		Questions of a report (id, textEN, shortText).
+RPT_LK_Schedule_NameEN_ById	LOOKUP	backend,reportsite	monthes,schedules		Active schedule label 'MonthEN Year'.
+RPT_LK_Schedule_SelectAll	LOOKUP	backend,reportsite	campaigns,campaignsVisits,monthes,schedules,visits		DISTINCT active schedules having visits in campaign with AR/EN labels.
+RPT_LK_Segments_SelectAll	LOOKUP	backend,reportsite	segments		Active segments; industryId -99=all.
+RPT_LKP_Brands_GetByIds	LOOKUP	backend,reportsite	brands,manufacturers		Header names by headerGroupedBy: 3 -> brandNameEN of CSV brandIds; 1 -> DISTINCT manufacturerNameEN; else nothing.
+RPT_LKP_Chains_GetById	LOOKUP	backend,reportsite	chains		Chain by id with virtual -88 'Modern Trade Chains' and -77 'Outlets (chains are not included)'.
+RPT_LKP_districts_GetById	LOOKUP	backend,reportsite	districts		District by id (EN name falls back to AR).
+RPT_LKP_OutletType_GetById	LOOKUP	backend,reportsite	outletTypes		Outlet type by id.
+RPT_LKP_Periods_SelectByCampaignId	LOOKUP	backend,reportsite	periods		Active periods of a campaign.
+RPT_LKP_Periods_SelectByperiodId	LOOKUP	backend,reportsite	periods		Period by id if active.
+RPT_LKP_Products_GetByIds	LOOKUP	backend,reportsite	brands,manufacturers,products		Header names by headerGroupedBy: 4 product name (EN fallback AR), 3 brand, 1 manufacturer.
+RPT_LKP_ReportTemplate	LOOKUP	backend,reportsite	reports,reportTemplates,reportTemplatesPresentations,reportTypes		reportTemplateKey for (reportId, presentationFormId, surveyId) via reportType.
+RPT_Log_Coolers_Normal	REPORT	ssrs	coolersquestions,coolerssurveys,manufacturers,questions,surveysQuestions		SSRS visit log: cooler answers with derived EmptyShelves/DamageShelves from hard-coded questionIds 52,55,57. BROKEN: uses coolersSurveys/coolersQuestions which are not in schema. BROKEN: references table(s) not in schema: coolersquestions, coolerssurveys.
+RPT_Log_Manf_Survey	REPORT	ssrs	RPT_SelectManufactureServeyQuestions		SSRS visit log: manufacturer answers of a visit for hard-coded questionIds 23,26,33,35,36,39,72,73 (view RPT_SelectManufactureServeyQuestions).
+RPT_Log_Shelf_Survey	REPORT	ssrs	manufacturersQuestions,manufacturersSurveys,questions,RPT_SelectManufactureServeyQuestions		SSRS visit log: shelf survey answers of a visit (view RPT_SelectManufactureServeyQuestions), IIF percentage formatting.
+RPT_Log_SrvLvl_Survey	REPORT	ssrs	RPT_SelectManufactureServeyQuestions		SSRS visit log: service-level answers of a visit for hard-coded questionIds 70,74,76,77,78,79.
+RPT_Manufacture_MultipleChoice_Chart	REPORT	ssrs	campaigns,campaignsManufacturers,campaignsManufacturersQuestions,campaignsVisits,cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS manufacturer multiple-choice answer distribution (chart); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Manufacture_MultipleChoice_Chart2	UNUSED	UNUSED	campaigns,campaignsManufacturers,campaignsManufacturersQuestions,cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS manufacturer multiple-choice answer distribution (chart); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Manufacture_MultipleChoice_Detail	REPORT	ssrs	campaigns,campaignsManufacturers,campaignsManufacturersQuestions,cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS manufacturer multiple-choice answer distribution (detail/table); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Manufacture_MultipleChoice_Table	UNUSED	UNUSED	campaignsManufacturers,campaignsManufacturersQuestions,cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,monthes,outlets,questions,regions,schedules,visitDetails,visits		SSRS manufacturer multiple-choice answer distribution (detail/table); completed visits only (statusId=3), -99=all, CSV params via rpt_FnSplit
+RPT_Manufacture_YesNo_Chart	REPORT	ssrs	campaigns,campaignsManufacturers,campaignsManufacturersQuestions,campaignsVisits,cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS manufacturer Yes/No answer distribution (chart); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Manufacture_YesNo_Detail	REPORT	ssrs	campaigns,campaignsManufacturers,campaignsManufacturersQuestions,cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS manufacturer Yes/No answer distribution (detail/table); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+rpt_ManufactureMultiple	REPORT	ssrs	cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,monthes,outlets,questions,regions,schedules,visits		SSRS manufacturer multiple-choice answer distribution (dataset); -99=all, CSV params via rpt_FnSplit
+rpt_ManufactureMultiple_Table	REPORT	ssrs	cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,outlets,questions,regions,schedules,visitDetails,visits		SSRS manufacturer multiple-choice answer distribution (detail/table); completed visits only (statusId=3), -99=all, CSV params via rpt_FnSplit
+RPT_Manufacturer_Avilabilty_Chart	REPORT	ssrs	campaigns,campaignsManufacturers,campaignsManufacturersQuestions,cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS manufacturer availability (Yes/No answer %) (chart); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Manufacturer_Avilabilty_Detail	REPORT	ssrs	campaigns,campaignsManufacturers,campaignsManufacturersQuestions,cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS manufacturer availability (Yes/No answer %) (detail/table); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Manufacturer_Cooler_Count_Chart	REPORT	ssrs	campaigns,campaignsManufacturers,cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,monthes,outlets,periods,regions,schedules,visitDetails,visits		SSRS cooler cooler count (chart); NO statusId=3 filter, -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Manufacturer_NumVal_Chart	REPORT	ssrs	campaigns,campaignsManufacturers,campaignsManufacturersQuestions,cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS manufacturer numeric value answers (chart); NO statusId=3 filter, -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Manufacturer_NumVal_Detail	REPORT	ssrs	campaigns,campaignsManufacturers,campaignsManufacturersQuestions,cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS manufacturer numeric value answers (detail/table); NO statusId=3 filter, -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Manufacturer_Percent_Chart	REPORT	ssrs	campaigns,campaignsManufacturers,campaignsManufacturersQuestions,cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS manufacturer percentage answers (chart); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Manufacturer_Percent_Detail	REPORT	ssrs	campaigns,campaignsManufacturers,campaignsManufacturersQuestions,cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS manufacturer percentage answers (detail/table); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Manufacturer_Price_Chart	UNUSED	UNUSED	campaigns,campaignsManufacturers,campaignsManufacturersQuestions,cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS manufacturer price answers (chart); NO statusId=3 filter, -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Manufacturer_Price_Details	UNUSED	UNUSED	campaigns,campaignsManufacturers,campaignsManufacturersQuestions,cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS manufacturer price answers (detail/table); NO statusId=3 filter, -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Manufacturer_Sum_Chart	REPORT	ssrs	campaigns,campaignsManufacturers,campaignsManufacturersQuestions,cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS manufacturer summed numeric answers (chart); NO statusId=3 filter, -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Manufacturer_Sum_Detail	REPORT	ssrs	campaigns,campaignsManufacturers,campaignsManufacturersQuestions,cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS manufacturer summed numeric answers (detail/table); NO statusId=3 filter, -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Manufacturer_Sum_Details	UNUSED	UNUSED	campaigns,campaignsManufacturers,campaignsManufacturersQuestions,cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,monthes,outlets,periods,questions,regions,schedules,visitDetails,visits		SSRS manufacturer summed numeric answers (detail/table); NO statusId=3 filter, -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Manufacturers_GetByIds	LOOKUP	backend,reportsite	manufacturers		Manufacturers of CSV ids (name EN fallback AR).
+rpt_manufacturersMultiple_Percent	REPORT	ssrs	cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,monthes,outlets,questions,regions,schedules,visitDetails,visits		SSRS manufacturer multiple-choice answer distribution (dataset); completed visits only (statusId=3), -99=all, CSV params via rpt_FnSplit
+rpt_manufacturersYesNoPercent	REPORT	ssrs	cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,monthes,outlets,questions,regions,schedules,visitDetails,visits		SSRS manufacturer Yes/No answer distribution (dataset); completed visits only (statusId=3), -99=all, CSV params via rpt_FnSplit
+rpt_ManufactureYesNo	REPORT	ssrs	cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,monthes,outlets,questions,regions,schedules,visits		SSRS manufacturer Yes/No answer distribution (dataset); -99=all, CSV params via rpt_FnSplit
+rpt_ManufactureYesNo_Table	UNUSED	UNUSED	campaignsManufacturers,campaignsManufacturersQuestions,cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,monthes,outlets,questions,regions,schedules,visitDetails,visits		SSRS manufacturer Yes/No answer distribution (detail/table); completed visits only (statusId=3), -99=all, CSV params via rpt_FnSplit
+RPT_Outlet_Insert_Batch	LOGIC	backend,reportsite		outlets	Outlet bulk-import insert (explicit creationDate, no coordinates, NO duplicate check - caller uses RPT_Outlets_Check_ByOutletNameDistrictId); OUTPUT new id.
+RPT_Outlets_Check_ByOutletNameDistrictId	LOOKUP	backend,reportsite	outlets		COUNT outlets with same Arabic name in district (import dedupe check).
+RPT_OutletTypes_GetByTypeName	LOOKUP	backend,reportsite	outletTypes		Outlet type id by exact Arabic name (outlet import).
+RPT_PackUses_ByProductIds	LOGIC	backend,reportsite	packs,packUses,products		From CSV productIds: >1 distinct packUseId -> -99 else the single packUseId.
+RPT_Product_MultipleChoice_Chart	REPORT	ssrs	brands,campaigns,campaignsProducts,campaignsVisits,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,packSizeUnits,packTypes,periods,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product multiple-choice answer distribution (chart); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Product_MultipleChoice_Detail	REPORT	ssrs	brands,campaigns,campaignsProducts,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,packSizeUnits,packTypes,periods,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product multiple-choice answer distribution (detail/table); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Product_NumVal_Chart	REPORT	ssrs	brands,campaigns,campaignsProducts,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,packSizeUnits,packTypes,periods,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product numeric value answers (chart); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Product_NumVal_Detail	REPORT	ssrs	brands,campaigns,campaignsProducts,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,packSizeUnits,packTypes,periods,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product numeric value answers (detail/table); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Product_Percent_Chart	REPORT	ssrs	brands,campaigns,campaignsProducts,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,periods,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product percentage answers (chart); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Product_Percent_Detail	REPORT	ssrs	brands,campaigns,campaignsProducts,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,periods,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product percentage answers (detail/table); completed visits only (statusId=3), -99=all, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Product_Price_Chart	REPORT	ssrs	brands,campaigns,campaignsProducts,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,packSizeUnits,packTypes,periods,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product price answers (chart); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Product_Price_Details	REPORT	ssrs	brands,campaigns,campaignsProducts,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,packSizeUnits,packTypes,periods,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product price answers (detail/table); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Product_Shares_Chart	REPORT	ssrs	brands,campaigns,campaignsProducts,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,packSizeUnits,packTypes,periods,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product share (chart); NO statusId=3 filter, -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Product_Shares_Detail	REPORT	ssrs	brands,campaigns,campaignsProducts,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,packSizeUnits,packTypes,periods,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product share (detail/table); NO statusId=3 filter, -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Product_Shelf_Share_All_Chart	REPORT	ssrs	brands,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,packSizeUnits,packTypes,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product shelf share (chart); NO statusId=3 filter, -99=all, CSV params via rpt_FnSplit, hard-coded questionIds
+RPT_Product_Shelf_Share_All_Table	UNUSED	UNUSED	brands,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,packSizeUnits,packTypes,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product shelf share (detail/table); NO statusId=3 filter, -99=all, CSV params via rpt_FnSplit, hard-coded questionIds
+RPT_Product_Sum_Chart	REPORT	ssrs	brands,campaigns,campaignsProducts,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,packSizeUnits,packTypes,periods,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product summed numeric answers (chart); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Product_Sum_Detail	REPORT	ssrs	brands,campaigns,campaignsProducts,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,packSizeUnits,packTypes,periods,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product summed numeric answers (detail/table); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Product_YesNo_Chart	REPORT	ssrs	brands,campaigns,campaignsProducts,campaignsVisits,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,packSizeUnits,packTypes,periods,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product Yes/No answer distribution (chart); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Product_YesNo_Detail	REPORT	ssrs	brands,campaigns,campaignsProducts,campaignsVisits,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,packSizeUnits,packTypes,periods,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product Yes/No answer distribution (detail/table); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Products_Avilabilty_Chart	REPORT	ssrs	brands,campaigns,campaignsProducts,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,packSizeUnits,packTypes,packUses,periods,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product availability (Yes/No answer %) (chart); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Products_Avilabilty_Detail	REPORT	ssrs	brands,campaigns,campaignsProducts,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,packSizeUnits,packTypes,packUses,periods,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product availability (Yes/No answer %) (detail/table); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Products_MustHave_Chart	REPORT	ssrs	brands,campaigns,campaignsProducts,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,packSizeUnits,packTypes,packUses,periods,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product must-have compliance buckets (0-25/25-50/50-75/75-99/100%) (chart); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Products_MustHave_Detail	REPORT	ssrs	brands,campaigns,campaignsProducts,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,packSizeUnits,packTypes,packUses,periods,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product must-have compliance buckets (0-25/25-50/50-75/75-99/100%) (detail/table); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Products_Percent_Chart	REPORT	ssrs	brands,campaigns,campaignsProducts,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,packSizeUnits,packTypes,packUses,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product percentage answers (chart); completed visits only (statusId=3), -99=all, CSV params via rpt_FnSplit
+RPT_Products_Shelf_Faces_Chart	REPORT	ssrs	brands,campaigns,campaignsProducts,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,packSizeUnits,packTypes,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product shelf faces (chart); NO statusId=3 filter, -99=all, CSV params via rpt_FnSplit, hard-coded questionIds
+RPT_Products_Shelf_Faces_Detail	REPORT	ssrs	brands,campaigns,campaignsProducts,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,packSizeUnits,packTypes,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product shelf faces (detail/table); NO statusId=3 filter, -99=all, CSV params via rpt_FnSplit, hard-coded questionIds
+RPT_Products_ShelfFaces_All	UNUSED	UNUSED	brands,campaigns,campaignsProducts,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,packSizeUnits,packTypes,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product shelf faces (dataset); NO statusId=3 filter, -99=all, chain -88/-77, CSV params via rpt_FnSplit, hard-coded questionIds
+RPT_Products_ShelfFaces_All_Chart	REPORT	ssrs	brands,campaigns,campaignsProducts,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,packSizeUnits,packTypes,periods,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product shelf faces (chart); NO statusId=3 filter, -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Products_Total_Share_All	UNUSED	UNUSED	brands,campaigns,campaignsProducts,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,packSizeUnits,packTypes,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product total share of shelf (dataset); NO statusId=3 filter, -99=all, chain -88/-77, CSV params via rpt_FnSplit, hard-coded questionIds
+RPT_Products_Total_Share_Chart	REPORT	ssrs	brands,campaigns,campaignsProducts,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,packSizeUnits,packTypes,periods,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product total share of shelf (chart); NO statusId=3 filter, -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_Products_Total_Share_Details	REPORT	ssrs	brands,campaigns,campaignsProducts,categories,cities,classifications,districts,industries,manufacturers,monthes,outlets,packs,packSizeUnits,packTypes,periods,products,productsQuestions,productsSurveys,questions,regions,schedules,segments,visitDetails,visits		SSRS product total share of shelf (detail/table); NO statusId=3 filter, -99=all, chain -88/-77, '09/09/1900'=no date bound, CSV params via rpt_FnSplit
+RPT_ProductsSurvey_Cold	REPORT	ssrs	brands,categories,packs,packSizeUnits,products,productsQuestions,productsSurveys,questions,surveysQuestions		SSRS visit log: cold product survey answers (hard-coded questionIds 44,46,47) with ROW_NUMBER serial.
+RPT_ProductsSurvey_Warm	REPORT	ssrs	brands,categories,packs,packSizeUnits,products,productsQuestions,productsSurveys,questions,surveysQuestions		SSRS visit log: warm product survey answers (hard-coded questionIds 42,43) with ROW_NUMBER serial.
+rpt_ShelvesPercentage	REPORT	ssrs	cities,coolersquestions,coolerssurveys,districts,manufacturers,monthes,outlets,regions,schedules,visitDetails,visits		SSRS shelf percentage answers (dataset); completed visits only (statusId=3), -99=all, CSV params via rpt_FnSplit, hard-coded questionIds, BROKEN: references missing table
+rpt_ShelvesPercentageChart	REPORT	ssrs	cities,coolersquestions,coolerssurveys,districts,manufacturers,monthes,outlets,regions,schedules,visitDetails,visits		SSRS shelf percentage answers (chart); completed visits only (statusId=3), -99=all, CSV params via rpt_FnSplit, hard-coded questionIds, BROKEN: references missing table
+rpt_spGetAllBrandManufactureNames	UNUSED	UNUSED	brands,manufacturers		Copy of BE_CommaSeparated_GetAllBrandManufactureNames.
+rpt_visitlog_Brands	REPORT	ssrs	brands,brandsQuestions,brandsSurveys,questions		SSRS visit log: brand answers of a visit.
+RPT_VisitLog_Detail	REPORT	ssrs	campaigns,campaignsVisits,chains,cities,districts,employees,outlets,outletTypes,regions,visitDetails,visits		SSRS visit-log visit log list (detail/table); completed visits only (statusId=3), -99=all, chain -88/-77, '09/09/1900'=no date bound
+RPT_VisitLog_report	REPORT	ssrs	RPT_VisitLog_vw		SSRS visit log list from view RPT_VisitLog_vw; endTime between dates (no sentinel); -99=all filters.
+RPT_VistLog_Brands_Detail	REPORT	ssrs	brands,brandsQuestions,brandsSurveys,questions		SSRS visit log: brand answers of a visit (EN fallback AR).
+RPT_VistLog_Manufacture_Cooler_Detail	REPORT	ssrs	manufacturers,manufacturersQuestions,manufacturersSurveys,questions		SSRS visit log: cooler answers (manufacturersSurveys.isCoolerAnswer=1) per coolerEntityNo for visit+manufacturer.
+RPT_VistLog_Manufacturer_Detail	REPORT	ssrs	manufacturers,manufacturersQuestions,manufacturersSurveys,questions		SSRS visit log: manufacturer answers of a visit.
+RPT_VistLog_products_Detail	REPORT	ssrs	products,productsQuestions,productsSurveys,questions		SSRS visit log: product answers of a visit.
+RPTMunfuctureChart	REPORT	ssrs	cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,monthes,outlets,questions,regions,schedules,visitDetails,visits		SSRS manufacturer survey answers (chart); NO statusId=3 filter, -99=all, CSV params via rpt_FnSplit
+RPTMunfuctureTable	REPORT	ssrs	cities,districts,manufacturers,manufacturersQuestions,manufacturersSurveys,outlets,questions,questionTypes,regions,visitDetails,visits		SSRS manufacturer survey answers (detail/table); NO statusId=3 filter, -99=all, CSV params via rpt_FnSplit
+SearchPacksUnit	UNUSED	UNUSED	packs,packSizeUnits		Dup of BE_PackSizeUnit_Search.
+SearchSurveyIdByQuestionId	LOOKUP	backend	questions,surveysQuestions		OUTPUT 1 if question belongs to any survey else -1.
+SearchSurveyQuestions	LOOKUP	backend	questions,surveysQuestions		Questions of survey; when provideCoolers=1 also include surveyId=2 (cooler) questions.
+SearchVisit	UNUSED	UNUSED	districts,outlets,visitDetails,visits,visitstatus		Old visit search (visitStatus table). BROKEN: references table(s) not in schema: visitstatus.
+SearchVisitDistrict	UNUSED	UNUSED	districts,outlets,visits		Old district search.
+SelectAllChains	CRUD	reportsite	chains		All chains.
+SelectAllQuestions	CRUD	mobile	questions		All questions.
+SelectAllVisitDetails	UNUSED	UNUSED	visitDetails		All visitDetails.
+SelectAllVisits	CRUD	mobile	visits		All visits.
+SelectAllVisitStatus	CRUD	backend	visitstatus		All visitStatus. BROKEN: references table(s) not in schema: visitstatus.
+SelectDistinctVisits	UNUSED	UNUSED	visits		MAX(visitFreqNo) per (employee,schedule,outlet).
+SelectPacks	UNUSED	UNUSED	packs		All packs.
+SelectQuestionsByBrandID	CRUD	backend	brandsQuestions		brandsQuestions of brand.
+SelectSurveyQuestions	LOOKUP	backend	questions,surveysQuestions		All surveysQuestions + questionText.
+SelectVisitByID	UNUSED	UNUSED	visits		Visit by id.
+SelectVisitDetailByID	UNUSED	UNUSED	visitDetails		visitDetails by visitId.
+UpdateBrandQuestions	LOGIC	backend	brandsQuestions	brandsQuestions	Upsert brandsQuestions(brandId,questionId).isActive.
+UpdateVisit	CRUD	mobile	visits	visits	Update visit columns (mobile), return row.
+UpdateVisitStatus	CRUD	backend,mobile	visitstatus	visitstatus	Update visitStatus lookup row (incl. PK), return row. BROKEN: references table(s) not in schema: visitstatus.
