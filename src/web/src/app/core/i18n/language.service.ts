@@ -51,5 +51,7 @@ export class LanguageService {
     this.dark.set(dark);
     localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light');
     this.doc.documentElement.classList.toggle('dark', dark);
+    // Syncfusion's Material 3 theme switches its colour variables on this class (src/syncfusion-theme.scss).
+    this.doc.documentElement.classList.toggle('e-dark-mode', dark);
   }
 }

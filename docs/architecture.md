@@ -66,6 +66,7 @@ Tokens:
 | Back-office reports: surveyors follow-up, visits log Excel export (`/api/reports`) | CustomizedReports/FollowUp, VisitsLog (Followup.rdl, VisitLog.rdl) | done without SSRS; back office only (D-07); follow-up applies the campaign filter (D-27) and compares months, not schedule ids; the visits log export holds the newest 500 completed visits; Angular screen `/reports` |
 | Customized survey charts + execution report files (ExecutionDetails preview/zip) | CustomizedReports/Manufacturers, Brands, Products; ExecutionDetails | to do (04 catalogue): the reports themselves run in Bold Reports (see [Reports](#reports-bold-reports)); the execution preview/zip still needs the execution run |
 | Legacy RDL reports in Bold Reports: viewer (`/reports/viewer`, `/api/report-viewer`) and file render (`POST /api/reports/render`) | RetailReports/*.rdl on SSRS (`/RetailAuditReports/<name>`) | done; all 66 RDL files converted, 60 render against the sandbox and 6 fail on legacy database defects exactly as before (see `BoldReportsTests`); back office only |
+| Survey charts in Angular (pilot): manufacturer yes/no chart, `/reports/charts/manufacturer-yes-no`, `/api/reports/charts` | Manufacturers_YesNo_Chart.rdl (`rpt_Manufacture_YesNo_Chart`) | pilot done; parity-tested against the procedure (`SurveyChartsParityTests`); the other survey charts still run in Bold Reports (see [Survey charts in Angular](#survey-charts-in-angular-syncfusion-pilot)) |
 
 ### Master-data engine
 
@@ -116,6 +117,7 @@ All custom mapping lives in `KinAuditsDbContext.Identity.cs`, so it survives re-
    - `ConnectionStrings:RetailAudit`
    - `Jwt:SigningKey` (≥ 32 characters, random)
    - `BoldReports:LicenseKey` (environment variable `BoldReports__LicenseKey`); the legacy SSRS server is no longer needed, and its Administrator password must still be rotated
+   - `Syncfusion:LicenseKey` (environment variable `Syncfusion__LicenseKey`) for the Angular survey charts
 6. Grant the app pool identity write access to `logs/`. Serilog writes daily rolling files and keeps 30 days.
 7. `GET /health` checks the database connection.
 8. Chart exports need Chromium on the server; see [Reports](#reports-bold-reports).
@@ -130,6 +132,16 @@ The 66 legacy SSRS reports (`RetailReports/*.rdl`) run in-process with Bold Repo
 - **License:** without `BoldReports:LicenseKey` the engine reports an unlicensed notice and output may carry a watermark. Put the key in user secrets (`dotnet user-secrets set BoldReports:LicenseKey <key> --project src/backend/KinAudits.Api`) or the environment variable `BoldReports__LicenseKey`; never in `appsettings.json`. Online validation calls Bold's licensing service; set `BoldReports:OfflineLicenseValidation` for an offline key.
 - **Charts in exports (PDF, Word, HTML, PowerPoint):** Bold draws charts in a headless browser. The API uses Playwright Chromium: install it once on the server with `pwsh bin/playwright.ps1 install chromium` from the build output (it installs to `%LOCALAPPDATA%\ms-playwright` of the account that runs it, so run it as the app pool identity or set `PLAYWRIGHT_BROWSERS_PATH` for both), or point `BoldReports:ChartExport:BrowserExecutablePath` at an installed Chrome or Edge. The chart page loads Bold's scripts from `cdn.boldreports.com` and jQuery from `cdnjs.cloudflare.com` (`BoldReports:ChartExport:Scripts` / `DependentScripts`), so the server needs that outbound access or self-hosted copies. With `BoldReports:ChartExport:Enabled=false` exports leave charts out.
 - **Tests:** `BoldReportsTests` checks the catalogue, the data-source conversion, every DB template key and the Visit Log subreports, and renders every report to PDF against `RetailAudit_Legacy` (about 3 minutes).
+
+## Survey charts in Angular (Syncfusion pilot)
+
+The manufacturer yes/no chart is rebuilt as an Angular screen to try replacing the RDL charts with app screens: the API computes the numbers in C# and Syncfusion Essential JS 2 (charts and grid, Material 3 theme) draws them in the app's font, colours, dark mode and Arabic layout.
+
+- **Numbers:** `SurveyChartsService` (`/api/reports/charts`). Per month, the denominator is the campaign's completed visits (legacy `OutletCount`; the canonical denominator is still open, Q1) and the numerator is the visits whose answer for the manufacturer's question matched (RPT-114). Only questions set up for the campaign's manufacturers count, campaign scoping applies to both numbers (fix D-22) and months are compared, not schedule ids (RPT-146). `SurveyChartsParityTests` compares the cells, monthly visit counts and manufacturers with `rpt_Manufacture_YesNo_Chart`.
+- **Deliberate differences from the RDL:** totals add up every month in the range (the old per-manufacturer table showed one month's visit count); the screen has no period, free-date or single-outlet filters yet; the manufacturer filter lists only the manufacturers answered for the chosen question. "Open the old report" opens the Bold report with the same filters for comparison during the pilot.
+- **Screen:** `features/reports/charts/manufacturer-yes-no.ts`. Bars by manufacturer with one bar per month (the range total when there are more than four months), or a trend line per manufacturer (the top eight); % of visits or counts; a grid with Excel export; chart download as PNG or SVG. Colours come from a validated categorical palette with separate light and dark steps, and each manufacturer keeps its slot when the filters change.
+- **Styles:** the Syncfusion CSS is the lazy `syncfusion` bundle (`angular.json`, `src/syncfusion-theme.scss`), loaded only by these screens. `LanguageService` puts `e-dark-mode` on `<html>` with the app's `dark` class.
+- **License:** the screen fetches `GET /api/reports/charts/license` and registers `Syncfusion:LicenseKey`. Without a key Syncfusion shows a trial banner over the top of the app. Put the key in user secrets (`dotnet user-secrets set Syncfusion:LicenseKey <key> --project src/backend/KinAudits.Api`) or `Syncfusion__LicenseKey`; never in `appsettings.json`. The free community licence covers companies under USD 1M revenue with up to five developers.
 
 ## Mobile
 

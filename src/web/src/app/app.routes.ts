@@ -59,6 +59,11 @@ export const routes: Routes = [
           return (await import('./features/reports/report-viewer')).ReportViewer;
         },
       },
+      // Survey charts drawn in Angular with Syncfusion from API data (pilot: replaces Manufacturers_YesNo_Chart.rdl).
+      {
+        path: 'reports/charts/manufacturer-yes-no', canActivate: [roleGuard(...backOffice)],
+        loadComponent: () => import('./features/reports/charts/manufacturer-yes-no').then((m) => m.ManufacturerYesNoChart),
+      },
       { path: 'reports', canActivate: [roleGuard(...backOffice)], loadComponent: () => import('./features/reports/reports').then((m) => m.Reports) },
       // Client portal (legacy ClientSite/*): customer users see their own customer, admins see every customer (RPT-001/008).
       {

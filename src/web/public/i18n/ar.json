@@ -115,7 +115,8 @@
     "logout": "تسجيل الخروج",
     "clientPortal": "بوابة العملاء",
     "operationalReports": "التقارير التشغيلية",
-    "reportViewer": "عارض التقارير"
+    "reportViewer": "عارض التقارير",
+    "chartManufacturerYesNo": "رسم المصنعين (نعم/لا)"
   },
   "planning": {
     "deal": "التعاقد",
@@ -446,5 +447,38 @@
     "report": "التقرير",
     "search": "ابحث في التقارير",
     "pick": "اختر تقريرًا لفتحه، ثم أدخل عوامل التصفية في لوحة المعاملات واضغط View Report."
+  },
+  "chartManufacturerYesNo": {
+    "title": "رسم المصنعين (نعم/لا)",
+    "subtitle": "نسبة الزيارات المكتملة للحملة التي حصل فيها كل مصنع على الإجابة المختارة، شهرًا بشهر",
+    "show": "عرض الرسم",
+    "yes": "نعم",
+    "no": "لا",
+    "allManufacturers": "كل المصنعين",
+    "anyChain": "ضمن أي سلسلة",
+    "noChain": "خارج السلاسل",
+    "pickCampaign": "اختر حملة لعرض أسئلة نعم/لا الخاصة بها.",
+    "noQuestions": "لا توجد أسئلة نعم/لا للمصنعين في هذه الحملة.",
+    "noData": "لا توجد زيارات مكتملة تطابق هذه الفلاتر.",
+    "completedVisits": "الزيارات المكتملة",
+    "months": "الأشهر",
+    "highestShare": "أعلى نسبة",
+    "byManufacturer": "حسب المصنع",
+    "trend": "الاتجاه",
+    "percent": "%",
+    "count": "العدد",
+    "shareAxis": "النسبة من الزيارات المكتملة",
+    "countAxis": "الزيارات بإجابة {{answer}}",
+    "tooltip": "{{value}} · {{yes}} من {{total}} زيارة",
+    "topShown": "يتم عرض أعلى {{n}} مصنعين نسبةً؛ استخدم فلتر المصنعين للمقارنة بغيرهم.",
+    "manufacturer": "المصنع",
+    "total": "الإجمالي",
+    "visitsHeader": "{{n}} زيارة",
+    "table": "الجدول",
+    "exportExcel": "تصدير إلى Excel",
+    "downloadPng": "تنزيل الرسم (PNG)",
+    "downloadSvg": "تنزيل الرسم (SVG)",
+    "openLegacy": "فتح التقرير القديم",
+    "download": "تنزيل"
   }
 }

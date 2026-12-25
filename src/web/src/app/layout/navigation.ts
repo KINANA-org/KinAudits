@@ -66,6 +66,7 @@ export const NAVIGATION: NavItem[] = [
     label: 'nav.reports', icon: 'assessment', roles: backOffice, children: [
       { label: 'nav.operationalReports', icon: 'summarize', route: '/reports', roles: backOffice },
       { label: 'nav.reportViewer', icon: 'insert_chart', route: '/reports/viewer', roles: backOffice },
+      { label: 'nav.chartManufacturerYesNo', icon: 'bar_chart', route: '/reports/charts/manufacturer-yes-no', roles: backOffice },
     ],
   },
   {

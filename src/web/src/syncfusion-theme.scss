@@ -1,0 +1,42 @@
+// Syncfusion Material 3 theme, tuned to the app: Cairo font, the azure primary of styles.scss, and grid surfaces that let the
+// app's cards show through. Built into the lazy "syncfusion" bundle (angular.json) with the component CSS it needs, and
+// loaded only by the screens that use Syncfusion. Dark mode: LanguageService puts `e-dark-mode` on <html> with `dark`.
+// The Syncfusion colour variables are RGB triplets.
+
+:root {
+  --e-font-name: 'Cairo Variable';
+  --color-sf-primary: 0, 92, 187;            // azure 40
+  --color-sf-on-primary: 255, 255, 255;
+  --color-sf-primary-container: 215, 227, 255; // azure 90
+  --color-sf-on-primary-container: 0, 27, 63;
+}
+
+.e-dark-mode {
+  --color-sf-primary: 171, 199, 255;         // azure 80
+  --color-sf-on-primary: 0, 47, 101;
+  --color-sf-primary-container: 0, 69, 143;  // azure 30
+  --color-sf-on-primary-container: 215, 227, 255;
+}
+
+// Grids sit inside .card: transparent surfaces, Material text and divider colours.
+.ra-sf {
+  .e-grid {
+    font-family: inherit;
+    border: 0;
+    background: transparent;
+    color: var(--mat-sys-on-surface);
+
+    .e-gridheader, .e-gridcontent, .e-content, .e-table, .e-headercell, .e-row, .e-rowcell, .e-detailheadercell,
+    .e-emptyrow td, .e-columnheader, .e-movableheader, .e-frozenheader {
+      background: transparent;
+    }
+    .e-gridheader { border-color: var(--mat-sys-outline-variant); }
+    .e-headercell, .e-rowcell { border-color: var(--mat-sys-outline-variant); }
+    .e-headercelldiv, .e-headertext {
+      font: var(--mat-sys-title-small);
+      color: var(--mat-sys-on-surface-variant);
+    }
+    .e-rowcell { font: var(--mat-sys-body-medium); color: var(--mat-sys-on-surface); }
+    .e-row:hover .e-rowcell { background: var(--mat-sys-surface-container) !important; }
+  }
+}

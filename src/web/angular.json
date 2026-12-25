@@ -21,7 +21,10 @@
           "builder": "@angular/build:application",
           "options": {
             "browser": "src/main.ts",
-            "allowedCommonJsDependencies": ["jquery", "@boldreports/javascript-reporting-controls"],
+            "allowedCommonJsDependencies": [
+              "jquery",
+              "@boldreports/javascript-reporting-controls"
+            ],
             "tsConfig": "tsconfig.app.json",
             "inlineStyleLanguage": "scss",
             "assets": [
@@ -37,6 +40,66 @@
               {
                 "input": "node_modules/@boldreports/javascript-reporting-controls/Content/v2.0/material3-light/bold.report-viewer.min.css",
                 "bundleName": "bold-report-viewer",
+                "inject": false
+              },
+              {
+                "input": "node_modules/@syncfusion/ej2-material3-theme/styles/base/base.css",
+                "bundleName": "syncfusion",
+                "inject": false
+              },
+              {
+                "input": "node_modules/@syncfusion/ej2-material3-theme/styles/button/button.css",
+                "bundleName": "syncfusion",
+                "inject": false
+              },
+              {
+                "input": "node_modules/@syncfusion/ej2-material3-theme/styles/check-box/check-box.css",
+                "bundleName": "syncfusion",
+                "inject": false
+              },
+              {
+                "input": "node_modules/@syncfusion/ej2-material3-theme/styles/input/input.css",
+                "bundleName": "syncfusion",
+                "inject": false
+              },
+              {
+                "input": "node_modules/@syncfusion/ej2-material3-theme/styles/popup/popup.css",
+                "bundleName": "syncfusion",
+                "inject": false
+              },
+              {
+                "input": "node_modules/@syncfusion/ej2-material3-theme/styles/spinner/spinner.css",
+                "bundleName": "syncfusion",
+                "inject": false
+              },
+              {
+                "input": "node_modules/@syncfusion/ej2-material3-theme/styles/drop-down-base/drop-down-base.css",
+                "bundleName": "syncfusion",
+                "inject": false
+              },
+              {
+                "input": "node_modules/@syncfusion/ej2-material3-theme/styles/drop-down-list/drop-down-list.css",
+                "bundleName": "syncfusion",
+                "inject": false
+              },
+              {
+                "input": "node_modules/@syncfusion/ej2-material3-theme/styles/tooltip/tooltip.css",
+                "bundleName": "syncfusion",
+                "inject": false
+              },
+              {
+                "input": "node_modules/@syncfusion/ej2-material3-theme/styles/pager/pager.css",
+                "bundleName": "syncfusion",
+                "inject": false
+              },
+              {
+                "input": "node_modules/@syncfusion/ej2-material3-theme/styles/grid/grid.css",
+                "bundleName": "syncfusion",
+                "inject": false
+              },
+              {
+                "input": "src/syncfusion-theme.scss",
+                "bundleName": "syncfusion",
                 "inject": false
               }
             ],

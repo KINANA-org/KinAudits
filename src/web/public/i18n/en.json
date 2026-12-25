@@ -115,7 +115,8 @@
     "logout": "Sign out",
     "clientPortal": "Client portal",
     "operationalReports": "Operational reports",
-    "reportViewer": "Report viewer"
+    "reportViewer": "Report viewer",
+    "chartManufacturerYesNo": "Manufacturer yes/no chart"
   },
   "planning": {
     "deal": "Deal",
@@ -446,5 +447,38 @@
     "report": "Report",
     "search": "Search reports",
     "pick": "Choose a report to open it. Enter its filters in the parameter pane, then select View Report."
+  },
+  "chartManufacturerYesNo": {
+    "title": "Manufacturer yes/no chart",
+    "subtitle": "Share of completed campaign visits where each manufacturer got the chosen answer, month by month",
+    "show": "Show chart",
+    "yes": "Yes",
+    "no": "No",
+    "allManufacturers": "All manufacturers",
+    "anyChain": "In any chain",
+    "noChain": "Not in a chain",
+    "pickCampaign": "Choose a campaign to see its yes/no questions.",
+    "noQuestions": "This campaign has no yes/no manufacturer questions.",
+    "noData": "No completed visits match these filters.",
+    "completedVisits": "Completed visits",
+    "months": "Months",
+    "highestShare": "Highest share",
+    "byManufacturer": "By manufacturer",
+    "trend": "Trend",
+    "percent": "%",
+    "count": "Count",
+    "shareAxis": "Share of completed visits",
+    "countAxis": "Visits answering {{answer}}",
+    "tooltip": "{{value}} · {{yes}} of {{total}} visits",
+    "topShown": "Showing the {{n}} manufacturers with the highest share; filter by manufacturer to compare others.",
+    "manufacturer": "Manufacturer",
+    "total": "Total",
+    "visitsHeader": "{{n}} visits",
+    "table": "Table",
+    "exportExcel": "Export to Excel",
+    "downloadPng": "Download chart (PNG)",
+    "downloadSvg": "Download chart (SVG)",
+    "openLegacy": "Open the old report",
+    "download": "Download"
   }
 }
